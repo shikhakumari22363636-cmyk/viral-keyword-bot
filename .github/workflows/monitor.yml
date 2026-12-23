@@ -4,10 +4,10 @@ name: Viral Keyword Monitor
 on:
   schedule:
     # Collect news every 6 hours (UTC)
-    - cron: "0 */6 * * *"
+    - cron: "17 2,8,14,20 * * *"
 
     # Check Telegram commands every 5 minutes
-    - cron: "*/5 * * * *"
+    - cron: "3-58/5 * * * *"
 
   workflow_dispatch:
     inputs:
@@ -48,7 +48,7 @@ jobs:
       - name: Collect viral news
         if: >-
           github.event_name == 'schedule' &&
-          github.event.schedule == '0 */6 * * *' ||
+          github.event.schedule == '17 2,8,14,20 * * *' ||
           github.event_name == 'workflow_dispatch' &&
           inputs.mode == 'news'
         env:
@@ -59,7 +59,7 @@ jobs:
       - name: Check Telegram commands
         if: >-
           github.event_name == 'schedule' &&
-          github.event.schedule == '*/5 * * * *' ||
+          github.event.schedule == '3-58/5 * * * *' ||
           github.event_name == 'workflow_dispatch' &&
           inputs.mode == 'commands'
         env:
