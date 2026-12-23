@@ -1,254 +1,224 @@
 
-import os
-import re
-import json
-import time
-import hashlib
-import sys
-import urllib.parse
-import urllib.request
+import os, re, json, time, hashlib, sys, urllib.parse, urllib.request
 import xml.etree.ElementTree as ET
-
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
+from rapidfuzz import fuzz
 
-TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
-CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
-
-SEEN = Path("seen.json")
-BATCH = Path("latest_batch.json")
-STATE = Path("command_state.json")
-
+TOKEN = os.getenv('TELEGRAM_BOT_TOKEN', '')
+CHAT_ID = os.getenv('TELEGRAM_CHAT_ID', '')
+SEEN = Path('seen.json')
+BATCH = Path('latest_batch.json')
+STATE = Path('command_state.json')
 MAX_MESSAGES = 200
 
-REGIONS = {
-    "IN": "hi", "US": "en", "GB": "en",
-    "CA": "en", "AU": "en", "NZ": "en",
-    "BD": "bn", "PK": "en", "NP": "hi",
-    "LK": "en", "ID": "id", "MY": "en",
-    "SG": "en", "PH": "en", "TH": "th",
-    "VN": "vi", "JP": "ja", "KR": "ko",
-    "TW": "en", "HK": "en",
-    "BR": "pt", "MX": "es", "AR": "es",
-    "CO": "es", "CL": "es", "PE": "es",
-    "FR": "fr", "DE": "de", "IT": "it",
-    "ES": "es", "PT": "pt",
-    "NL": "en", "BE": "fr", "CH": "de",
-    "AT": "de", "SE": "en", "NO": "en",
-    "DK": "en", "FI": "en", "PL": "en",
-    "TR": "tr", "GR": "en", "UA": "en",
-    "RO": "en", "IE": "en", "IL": "en",
-    "SA": "ar", "AE": "ar", "EG": "ar",
-    "ZA": "en", "NG": "en", "KE": "en"
-}
+REGIONS = dict(
+    IN='hi', US='en', GB='en', CA='en', AU='en',
+    NZ='en', BD='bn', PK='en', NP='hi', LK='en',
+    ID='id', MY='en', SG='en', PH='en', TH='th',
+    VN='vi', JP='ja', KR='ko', TW='en', HK='en',
+    BR='pt', MX='es', AR='es', CO='es', CL='es',
+    PE='es', FR='fr', DE='de', IT='it', ES='es',
+    PT='pt', NL='en', BE='fr', CH='de', AT='de',
+    SE='en', NO='en', DK='en', FI='en', PL='en',
+    TR='tr', GR='en', UA='en', RO='en', IE='en',
+    IL='en', SA='ar', AE='ar', EG='ar', ZA='en',
+    NG='en', KE='en'
+)
 
 TERMS = {
-    "en": [
-        "leaked video",
-        "video leak",
-        "scandal",
-        "viral video",
-        "video viral"
+    'en': [
+        'leaked video', 'video leak', 'scandal',
+        'viral video', 'video viral'
     ],
-    "hi": [
-        "लीक वीडियो",
-        "वीडियो लीक",
-        "विवाद",
-        "वायरल वीडियो",
-        "वीडियो वायरल"
+    'hi': [
+        'लीक वीडियो', 'वीडियो लीक', 'विवाद',
+        'वायरल वीडियो', 'वीडियो वायरल'
     ],
-    "bn": [
-        "ভিডিও ফাঁস",
-        "ফাঁস হওয়া ভিডিও",
-        "কেলেঙ্কারি",
-        "ভাইরাল ভিডিও"
+    'bn': [
+        'ভিডিও ফাঁস', 'ফাঁস হওয়া ভিডিও',
+        'কেলেঙ্কারি', 'ভাইরাল ভিডিও'
     ],
-    "es": [
-        "video filtrado",
-        "filtración de video",
-        "escándalo",
-        "video viral"
+    'es': [
+        'video filtrado', 'filtración de video',
+        'escándalo', 'video viral'
     ],
-    "pt": [
-        "vídeo vazado",
-        "vazamento de vídeo",
-        "escândalo",
-        "vídeo viral"
+    'pt': [
+        'vídeo vazado', 'vazamento de vídeo',
+        'escândalo', 'vídeo viral'
     ],
-    "fr": [
-        "vidéo fuitée",
-        "fuite de vidéo",
-        "scandale",
-        "vidéo virale"
+    'fr': [
+        'vidéo fuitée', 'fuite de vidéo',
+        'scandale', 'vidéo virale'
     ],
-    "de": [
-        "geleaktes Video",
-        "Video-Leak",
-        "Skandal",
-        "virales Video"
+    'de': [
+        'geleaktes Video', 'Video-Leak',
+        'Skandal', 'virales Video'
     ],
-    "ar": [
-        "فيديو مسرب",
-        "تسريب فيديو",
-        "فضيحة",
-        "فيديو منتشر"
+    'ar': [
+        'فيديو مسرب', 'تسريب فيديو',
+        'فضيحة', 'فيديو منتشر'
     ],
-    "ja": [
-        "流出動画",
-        "動画流出",
-        "スキャンダル",
-        "バズ動画"
+    'ja': [
+        '流出動画', '動画流出',
+        'スキャンダル', 'バズ動画'
     ],
-    "ko": [
-        "유출 영상",
-        "영상 유출",
-        "스캔들",
-        "바이럴 영상"
+    'ko': [
+        '유출 영상', '영상 유출',
+        '스캔들', '바이럴 영상'
     ],
-    "id": [
-        "video bocor",
-        "kebocoran video",
-        "skandal",
-        "video viral"
+    'id': [
+        'video bocor', 'kebocoran video',
+        'skandal', 'video viral'
     ],
-    "th": [
-        "คลิปหลุด",
-        "วิดีโอหลุด",
-        "ข่าวฉาว",
-        "คลิปไวรัล"
+    'th': [
+        'คลิปหลุด', 'วิดีโอหลุด',
+        'ข่าวฉาว', 'คลิปไวรัล'
     ],
-    "tr": [
-        "sızdırılan video",
-        "video sızıntısı",
-        "skandal",
-        "viral video"
+    'tr': [
+        'sızdırılan video', 'video sızıntısı',
+        'skandal', 'viral video'
     ],
-    "it": [
-        "video trapelato",
-        "scandalo",
-        "video virale"
+    'it': [
+        'video trapelato', 'scandalo',
+        'video virale'
     ],
-    "vi": [
-        "video bị rò rỉ",
-        "lộ clip",
-        "bê bối",
-        "video lan truyền"
+    'vi': [
+        'video bị rò rỉ', 'lộ clip',
+        'bê bối', 'video lan truyền'
     ]
 }
 
-# Additional public adult-industry news searches
 ADULT_TERMS = {
-    "en": [
-        "adult entertainment industry scandal",
-        "adult film star controversy",
-        "adult industry viral video"
+    'en': [
+        'adult entertainment industry scandal',
+        'adult film star controversy',
+        'adult industry viral video'
     ],
-    "hi": [
-        "एडल्ट इंडस्ट्री विवाद",
-        "एडल्ट फिल्म स्टार वायरल वीडियो"
+    'hi': [
+        'एडल्ट इंडस्ट्री विवाद',
+        'एडल्ट फिल्म स्टार वायरल वीडियो'
     ],
-    "bn": [
-        "অ্যাডাল্ট ইন্ডাস্ট্রি বিতর্ক",
-        "প্রাপ্তবয়স্ক চলচ্চিত্র তারকা কেলেঙ্কারি"
+    'bn': [
+        'অ্যাডাল্ট ইন্ডাস্ট্রি বিতর্ক',
+        'প্রাপ্তবয়স্ক চলচ্চিত্র তারকা কেলেঙ্কারি'
     ],
-    "es": [
-        "escándalo industria del entretenimiento adulto",
-        "controversia actriz porno"
+    'es': [
+        'escándalo industria del entretenimiento adulto',
+        'controversia actriz porno'
     ],
-    "pt": [
-        "escândalo indústria adulta",
-        "polêmica atriz pornô"
+    'pt': [
+        'escândalo indústria adulta',
+        'polêmica atriz pornô'
     ],
-    "fr": [
-        "scandale industrie du divertissement adulte"
+    'fr': [
+        'scandale industrie du divertissement adulte'
     ],
-    "de": [
-        "Skandal Erotikbranche"
+    'de': [
+        'Skandal Erotikbranche'
     ],
-    "ja": [
-        "アダルト業界 スキャンダル"
+    'ja': [
+        'アダルト業界 スキャンダル'
     ],
-    "ko": [
-        "성인 엔터테인먼트 업계 논란"
+    'ko': [
+        '성인 엔터테인먼트 업계 논란'
     ],
-    "id": [
-        "skandal industri hiburan dewasa"
+    'id': [
+        'skandal industri hiburan dewasa'
     ],
-    "th": [
-        "ข่าวฉาววงการบันเทิงผู้ใหญ่"
+    'th': [
+        'ข่าวฉาววงการบันเทิงผู้ใหญ่'
     ],
-    "ar": [
-        "فضيحة صناعة الترفيه للكبار"
+    'ar': [
+        'فضيحة صناعة الترفيه للكبار'
     ],
-    "tr": [
-        "yetişkin eğlence sektörü skandalı"
+    'tr': [
+        'yetişkin eğlence sektörü skandalı'
     ],
-    "it": [
-        "scandalo industria intrattenimento per adulti"
+    'it': [
+        'scandalo industria intrattenimento per adulti'
     ],
-    "vi": [
-        "bê bối ngành giải trí người lớn"
+    'vi': [
+        'bê bối ngành giải trí người lớn'
     ]
 }
 
-# Filter explicit private/intimate leak terms.
 EXCLUDE = [
-    "sex video", "sextape", "sex tape",
-    "nude leak", "nudes leaked",
-    "intimate video", "private intimate",
-    "revenge porn", "nonconsensual",
-    "सेक्स वीडियो", "अंतरंग वीडियो",
-    "সেক্স ভিডিও", "অন্তরঙ্গ ভিডিও",
-    "vídeo sexual", "video sexual",
-    "vídeo íntimo", "video íntimo",
-    "vidéo intime", "sexvideo",
-    "فيديو جنسي", "性行為動画",
-    "성관계 영상", "video seks",
-    "คลิปเซ็กซ์", "seks videosu",
-    "секс-видео", "video sessuale",
-    "video tình dục"
+    'sex video', 'sextape', 'sex tape',
+    'nude leak', 'nudes leaked',
+    'intimate video', 'private intimate',
+    'revenge porn', 'nonconsensual',
+    'non-consensual',
+    'सेक्स वीडियो', 'अंतरंग वीडियो',
+    'সেক্স ভিডিও', 'অন্তরঙ্গ ভিডিও',
+    'vídeo sexual', 'video sexual',
+    'vídeo íntimo', 'video íntimo',
+    'vidéo intime', 'sexvideo',
+    'فيديو جنسي', '性行為動画',
+    '성관계 영상', 'video seks',
+    'คลิปเซ็กซ์', 'seks videosu',
+    'секс-видео', 'video sessuale',
+    'video tình dục'
 ]
 
+NOISE = set(
+    'a an the and or but of in on at to for from by '
+    'with as is are was were be been being this that '
+    'these those it its his her their our your who '
+    'what when where why how while after before during '
+    'amid over under into about than then new latest '
+    'today watch video videos viral clip clips news '
+    'breaking update updates report reports reported '
+    'trending trend tap know more read full story '
+    'stories shows show seen caught camera footage '
+    'shocking internet social media netizens react '
+    'reactions online goes gone takes take gets get '
+    'has have had can could would should will may '
+    'might also just very much most some many all '
+    'one two three not no yes up out off him them '
+    'she he they we you i inshorts reuters bbc cnn '
+    'ndtv live exclusive'.split()
+)
 
 def read_json(path, default):
     try:
         return json.loads(
-            path.read_text(encoding="utf-8")
+            path.read_text(encoding='utf-8')
         )
     except (OSError, ValueError):
         return default
 
-
-def save_json(path, obj):
-    temp = path.with_suffix(".tmp")
-    temp.write_text(
+def save_json(path, value):
+    tmp = path.with_suffix('.tmp')
+    tmp.write_text(
         json.dumps(
-            obj,
+            value,
             ensure_ascii=False,
             indent=2
         ),
-        encoding="utf-8"
+        encoding='utf-8'
     )
-    temp.replace(path)
-
+    tmp.replace(path)
 
 def download(url, data=None):
     req = urllib.request.Request(
         url,
         data=data,
-        headers={"User-Agent": "Mozilla/5.0"}
+        headers={'User-Agent': 'Mozilla/5.0'}
     )
-    with urllib.request.urlopen(req, timeout=25) as response:
+    with urllib.request.urlopen(
+        req, timeout=25
+    ) as response:
         return response.read()
 
-
 def telegram(method, params):
-    url = f"https://api.telegram.org/bot{TOKEN}/{method}"
-    data = urllib.parse.urlencode(params).encode()
-    return json.loads(download(url, data).decode())
-
+    url = f'https://api.telegram.org/bot{TOKEN}/{method}'
+    payload = urllib.parse.urlencode(params).encode()
+    return json.loads(
+        download(url, payload).decode()
+    )
 
 def send(text):
     if not TOKEN or not CHAT_ID:
@@ -257,152 +227,236 @@ def send(text):
     for attempt in range(3):
         try:
             result = telegram(
-                "sendMessage",
+                'sendMessage',
                 {
-                    "chat_id": CHAT_ID,
-                    "text": text,
-                    "disable_web_page_preview": "true"
+                    'chat_id': CHAT_ID,
+                    'text': text,
+                    'disable_web_page_preview': 'true'
                 }
             )
-            if result.get("ok"):
+            if result.get('ok'):
                 return True
         except Exception as exc:
-            print("Telegram:", exc)
+            print('Telegram error:', exc)
 
         time.sleep(2 * (attempt + 1))
 
     return False
 
-
-def normalize(text):
+def normalize(value):
     return re.sub(
-        r"\W+", " ", text.casefold()
+        r'\W+', ' ', value.casefold()
     ).strip()
 
-
-def acceptable(text):
-    value = text.casefold()
+def acceptable(value):
+    value = value.casefold()
     return not any(
         term.casefold() in value
         for term in EXCLUDE
     )
 
+def clean_headline(title):
+    title = re.sub(
+        r'\s*\|\s*(?:Tap to know more|To watch the video|This is Humanity).*$',
+        '',
+        title,
+        flags=re.I
+    )
+    title = re.sub(
+        r'\s+-\s+[^-]{2,80}$',
+        '',
+        title
+    )
+    title = re.sub(
+        r'\s*\|\s*[^|]+$',
+        '',
+        title
+    )
+    return re.sub(
+        r'\s+', ' ', title
+    ).strip(' -|:.,!?')
+
+def short_topic(title):
+    words = re.findall(
+        r"[^\W_]+(?:['’][^\W_]+)?",
+        clean_headline(title),
+        flags=re.UNICODE
+    )
+
+    meaningful = [
+        w for w in words
+        if w.casefold() not in NOISE
+        and (len(w) > 1 or not w.isascii())
+    ]
+
+    return ' '.join(
+        (meaningful or words)[:5]
+    ).strip()
 
 def fetch_region(code, lang):
     terms = (
-        TERMS.get(lang, TERMS["en"])
-        + ADULT_TERMS.get(lang, ADULT_TERMS["en"])
+        TERMS.get(lang, TERMS['en'])
+        + ADULT_TERMS.get(lang, ADULT_TERMS['en'])
     )
 
-    results = []
+    output = []
+    cutoff = (
+        datetime.now(timezone.utc)
+        - timedelta(hours=6)
+    )
 
     for term in terms:
         params = {
-            "q": f'"{term}" when:1d',
-            "hl": "en",
-            "gl": code,
-            "ceid": f"{code}:en"
+            'q': f'"{term}" when:1d',
+            'hl': 'en',
+            'gl': code,
+            'ceid': f'{code}:en'
         }
 
         url = (
-            "https://news.google.com/rss/search?"
+            'https://news.google.com/rss/search?'
             + urllib.parse.urlencode(params)
         )
 
         try:
             root = ET.fromstring(download(url))
 
-            for node in root.findall(".//item")[:25]:
-                title = (node.findtext("title") or "").strip()
-                link = (node.findtext("link") or "").strip()
-                date = (node.findtext("pubDate") or "").strip()
+            for node in root.findall('.//item')[:25]:
+                title = (
+                    node.findtext('title') or ''
+                ).strip()
 
                 if not title or not acceptable(title):
                     continue
 
                 try:
                     published = parsedate_to_datetime(
-                        date
+                        node.findtext('pubDate') or ''
                     ).astimezone(timezone.utc)
-
-                    cutoff = (
-                        datetime.now(timezone.utc)
-                        - timedelta(hours=6)
-                    )
 
                     if published < cutoff:
                         continue
 
-                except (ValueError, TypeError, OverflowError):
+                except (
+                    ValueError,
+                    TypeError,
+                    OverflowError
+                ):
                     continue
 
-                results.append({
-                    "code": code,
-                    "keyword": title,
-                    "source": "Google News",
-                    "link": link,
-                    "published": published.isoformat()
+                output.append({
+                    'code': code,
+                    'keyword': title,
+                    'short_keyword': short_topic(title),
+                    'source': 'Google News',
+                    'link': (
+                        node.findtext('link') or ''
+                    ).strip(),
+                    'published': published.isoformat()
                 })
 
         except Exception as exc:
-            print("News error:", code, term, exc)
+            print('News error:', code, term, exc)
 
-    return results
-
+    return output
 
 def key_for(item):
     value = (
-        item["code"]
-        + ":"
-        + normalize(item["keyword"])
+        item['code']
+        + ':'
+        + normalize(item['keyword'])
     )
+
     return hashlib.sha256(
         value.encode()
     ).hexdigest()
 
+def is_similar(a, b, threshold=86):
+    a = normalize(a)
+    b = normalize(b)
+
+    if not a or not b:
+        return False
+
+    return fuzz.token_sort_ratio(
+        a, b
+    ) >= threshold
+
+def distinct_items(items):
+    selected = []
+
+    for item in items:
+        topic = short_topic(
+            item.get('keyword', '')
+        )
+
+        if not topic:
+            continue
+
+        duplicate = any(
+            is_similar(
+                topic,
+                short_topic(old.get('keyword', ''))
+            )
+            for old in selected
+        )
+
+        if duplicate:
+            continue
+
+        selected.append(item)
+
+    return selected
 
 def run_news():
     seen = set(read_json(SEEN, []))
     results = []
 
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    with ThreadPoolExecutor(
+        max_workers=5
+    ) as pool:
         jobs = [
             pool.submit(fetch_region, code, lang)
             for code, lang in REGIONS.items()
         ]
 
-        for future in as_completed(jobs):
+        for job in as_completed(jobs):
             try:
-                results.extend(future.result())
+                results.extend(job.result())
             except Exception as exc:
-                print("Collection error:", exc)
+                print('Collection error:', exc)
 
     unique = {}
 
     for item in results:
-        unique.setdefault(key_for(item), item)
+        unique.setdefault(
+            key_for(item), item
+        )
 
     batch = sorted(
         unique.values(),
-        key=lambda item: item["published"],
+        key=lambda item: item['published'],
         reverse=True
     )
 
     save_json(
         BATCH,
         {
-            "run_at": datetime.now(
+            'run_at': datetime.now(
                 timezone.utc
             ).isoformat(),
-            "items": batch
+            'items': batch
         }
     )
 
-    print("Saved full collected batch:", len(batch))
+    print(
+        'Saved full collected batch:',
+        len(batch)
+    )
 
     sent = 0
 
-    for item in batch:
+    for item in distinct_items(batch):
         if sent >= MAX_MESSAGES:
             break
 
@@ -412,7 +466,7 @@ def run_news():
             continue
 
         message = (
-            f'🔥 Keyword: {item["keyword"]}\n'
+            f'🔥 Keyword: {short_topic(item["keyword"])}\n'
             f'📊 Source: {item["source"]}\n'
             f'🔗 {item["link"]}'
         )
@@ -423,131 +477,121 @@ def run_news():
             time.sleep(0.3)
 
     save_json(SEEN, sorted(seen))
-    print("Sent:", sent)
-
+    print('Sent:', sent)
 
 def rank(items):
-    groups = {}
-
-    for item in items:
-        keyword = normalize(item["keyword"])
-
-        if keyword:
-            groups.setdefault(keyword, []).append(item)
-
-    scored = []
-
-    for group in groups.values():
-        countries = len({
-            item["code"] for item in group
-        })
-
-        scored.append((
-            countries,
-            len(group),
-            group[0]["keyword"]
-        ))
-
-    scored.sort(
-        key=lambda entry: (
-            -entry[0],
-            -entry[1],
-            entry[2].casefold()
-        )
+    items = sorted(
+        items,
+        key=lambda item: item.get('published', ''),
+        reverse=True
     )
 
     return [
-        entry[2] for entry in scored[:20]
+        short_topic(item.get('keyword', ''))
+        for item in distinct_items(items)[:20]
     ]
-
 
 def report():
     data = read_json(BATCH, {})
 
     items = (
-        data.get("items", [])
+        data.get('items', [])
         if isinstance(data, dict)
         else []
     )
 
     if not items:
         send(
-            "No saved news found. "
-            "Run the news collection first."
+            'No saved news found. '
+            'Run the news collection first.'
         )
         return
 
     keywords = rank(items)
 
-    message = "🔥 TOP VIRAL KEYWORDS\n\n"
-    message += "\n".join(
-        f"{index}. {keyword}"
-        for index, keyword in enumerate(keywords, 1)
+    if not keywords:
+        send('No keywords found.')
+        return
+
+    message = '\n\n'.join(
+        f'{index}. {keyword}'
+        for index, keyword in enumerate(
+            keywords, 1
+        )
     )
 
     send(message)
 
-
 def run_commands():
-    state = read_json(STATE, {"offset": 0})
-    offset = int(state.get("offset", 0))
+    state = read_json(
+        STATE, {'offset': 0}
+    )
+    offset = int(state.get('offset', 0))
 
     try:
         result = telegram(
-            "getUpdates",
+            'getUpdates',
             {
-                "offset": offset,
-                "timeout": 0,
-                "limit": 100,
-                "allowed_updates": json.dumps(["message"])
+                'offset': offset,
+                'timeout': 0,
+                'limit': 100,
+                'allowed_updates': json.dumps(
+                    ['message']
+                )
             }
         )
 
-        if not result.get("ok"):
-            print("Telegram updates failed:", result)
+        if not result.get('ok'):
+            print(
+                'Telegram updates failed:',
+                result
+            )
             return
 
     except Exception as exc:
-        print("Command error:", exc)
+        print('Command error:', exc)
         return
 
-    for update in result.get("result", []):
-        offset = max(
-            offset,
-            int(update["update_id"]) + 1
+    for update in result.get('result', []):
+        next_offset = (
+            int(update['update_id']) + 1
         )
 
-        message = update.get("message", {})
+        message = update.get('message', {})
         chat_id = str(
-            message.get("chat", {}).get("id", "")
+            message.get(
+                'chat', {}
+            ).get('id', '')
         )
 
-        if chat_id != str(CHAT_ID):
-            continue
+        if chat_id == str(CHAT_ID):
+            command = (
+                (message.get('text') or '')
+                .strip()
+                .split(' ', 1)[0]
+                .split('@')[0]
+                .lower()
+            )
 
-        command = (
-            (message.get("text") or "")
-            .strip()
-            .split(" ", 1)[0]
-            .split("@")[0]
-            .lower()
-        )
+            if command == '/twenty':
+                report()
 
-        if command == "/twenty":
-            report()
+        offset = max(offset, next_offset)
 
-    save_json(STATE, {"offset": offset})
-    print("Command offset:", offset)
+    save_json(
+        STATE, {'offset': offset}
+    )
 
+    print('Command offset:', offset)
 
-if __name__ == "__main__":
+if __name__ == '__main__':
     if not TOKEN or not CHAT_ID:
         sys.exit(
-            "Missing TELEGRAM_BOT_TOKEN "
-            "or TELEGRAM_CHAT_ID"
+            'Missing TELEGRAM_BOT_TOKEN '
+            'or TELEGRAM_CHAT_ID'
         )
 
-    if "--commands" in sys.argv:
+    if '--commands' in sys.argv:
         run_commands()
     else:
         run_news()
