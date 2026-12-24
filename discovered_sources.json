@@ -238,6 +238,34 @@
     ]
   },
   {
+    "site": "store.oliviarodrigo.com",
+    "article": "https://store.oliviarodrigo.com/pages/tour",
+    "category_url": "",
+    "site_url": "https://store.oliviarodrigo.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "olivia and louis Video",
+    "added_at": "2026-12-24T17:28:59.780403+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.latimes.com",
+    "article": "https://www.latimes.com/california/story/2026-12-17/killing-of-olivia-kim-quinn-shocking-dash-cam-video-sparks-national-debate",
+    "category_url": "",
+    "site_url": "https://www.latimes.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "olivia and louis Video",
+    "added_at": "2026-12-24T17:29:00.209610+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
     "feed": "https://wikibiography.in/feed/",
     "site": "wikibiography.in",
     "seed": "Kayla Nicole",
