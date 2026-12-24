@@ -582,7 +582,7 @@ def run_news():
 
     sent = 0
 
-    for item in []:  # Collection stores a batch; only /twenty sends keywords.
+    for item in distinct_items(batch):  # Send collected news automatically every six hours.
         if sent >= MAX_MESSAGES:
             break
 
@@ -603,7 +603,7 @@ def run_news():
             time.sleep(0.3)
 
     save_json(SEEN, sorted(seen))
-    print("Collection finished; Telegram messages are command-only.")
+    print("Automatic news messages sent:", sent)
 
 def rank(items):
     items = sorted(
@@ -734,6 +734,7 @@ if __name__ == "__main__":
         assert "CN" in REGIONS and "BR" in REGIONS and "ZA" in REGIONS
         assert not acceptable("private intimate video leak")
         assert short_topic("Monika Kabir viral video - News")
+        assert "for item in distinct_items(batch):" in open(__file__, encoding="utf-8").read()
         assert len(rank([{"keyword": "Monika Kabir viral video", "code": "BD", "source": "News", "published": "2026-12-24T00:00:00+00:00"}])) == 1
         print("Self-test passed")
         sys.exit(0)
