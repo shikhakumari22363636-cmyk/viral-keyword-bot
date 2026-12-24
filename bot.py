@@ -1117,17 +1117,17 @@ def run_commands():
                 keyword = (message.get("text") or "").strip()
                 if 2 <= len(keyword) <= 100 and len(keyword.splitlines()) == 1:
                     key = normalize(keyword)
-                    if key not in recent:
-                        stats = discover_keyword(keyword)
-                        recent[key] = time.time()
-                        send(f"Checked {stats['checked']} articles for: {keyword}. "
-                             f"New sites: {stats['new_sites']}; new sections: "
-                             f"{stats['new_sections']}; new RSS: {stats['feeds_added']}. "
-                             f"Total saved sites: {stats['total_sites']}; "
-                             f"total saved sections: {stats['total_sections']}. "
-                             f"Keyword entries without section/feed: {stats['unresolved']}.")
-                    else:
-                        print("Skipping repeated keyword within 15 minutes:", keyword)
+                    # A new Telegram message is an explicit discovery request,
+                    # even if its text matches a recent keyword.
+                    stats = discover_keyword(keyword)
+                    recent[key] = time.time()
+                    sent = send(f"Checked {stats['checked']} articles for: {keyword}. "
+                                f"New sites: {stats['new_sites']}; new sections: "
+                                f"{stats['new_sections']}; new RSS: {stats['feeds_added']}. "
+                                f"Total saved sites: {stats['total_sites']}; "
+                                f"total saved sections: {stats['total_sections']}. "
+                                f"Keyword entries without section/feed: {stats['unresolved']}.")
+                    print("Keyword processed:", keyword, "Telegram reply sent:", bool(sent))
                 else:
                     send("Send one name or keyword (2–100 characters).")
 
