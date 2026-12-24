@@ -581,9 +581,9 @@ def fetch_saved_feeds():
     feeds = read_json(SOURCES, [])
     if not isinstance(feeds, list):
         return []
-    cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=8)
     output = []
-    for entry in feeds[:MAX_SOURCES]:
+    for entry in feeds:
         if not isinstance(entry, dict) or not safe_public_url(entry.get("feed", "")):
             continue
         try:
@@ -594,7 +594,7 @@ def fetch_saved_feeds():
                 nodes = root.findall(".//{http://www.w3.org/2005/Atom}entry")
             for node in nodes[:30]:
                 title = (node.findtext("title") or node.findtext("{http://www.w3.org/2005/Atom}title") or "").strip()
-                if not adult_relevant(title):
+                if not title or not acceptable(title):
                     continue
                 date = (node.findtext("pubDate") or node.findtext("{http://www.w3.org/2005/Atom}published")
                         or node.findtext("{http://www.w3.org/2005/Atom}updated") or "")
@@ -686,11 +686,7 @@ def run_news():
         if key in seen:
             continue
 
-        message = (
-            f'🔥 Keyword: {short_topic(item["keyword"])}\n'
-            f'📊 Source: {item["source"]}\n'
-            f'🔗 {item["link"]}'
-        )
+        message = short_topic(item["keyword"])
 
         if send(message):
             seen.add(key)
@@ -762,7 +758,7 @@ def report():
 SOURCES = Path("discovered_sources.json")
 SEEDS = Path("keyword_seeds.json")
 MAX_SEEDS = 200
-MAX_SOURCES = 100
+MAX_SOURCES = 1000
 ALLOWED_FEED_TYPES = ("application/rss+xml", "application/atom+xml", "application/xml", "text/xml")
 
 def safe_public_url(url):
