@@ -909,7 +909,7 @@ def find_article_sections(article_url, html):
     parts = [p for p in article.path.split("/") if p]
     if len(parts) >= 2:
         prefix = "/" + parts[0] + "/"
-        if parts[0].lower() not in ("2023", "2024", "2025", "2026", "2027", "article", "story", "stories"):
+        if parts[0].lower() not in ("2023", "2024", "2025", "2026", "2027", "article", "story", "stories", "wiki", "watch", "video", "videos"):
             add(prefix, 4)
     return [url for url, _ in sorted(candidates.items(), key=lambda x: -x[1])[:12]]
 
@@ -931,6 +931,42 @@ def valid_news_section(url, html):
     return len(links) >= 2
 
 
+DISCOVERY_BLOCKED_HOSTS = (
+    "wikipedia.org", "wikimedia.org", "bing.com", "google.com",
+    "youtube.com", "facebook.com", "instagram.com", "tiktok.com",
+    "pinterest.com", "monica.im", "monicahq.com"
+)
+DISCOVERY_GENERIC_WORDS = {
+    "viral", "video", "videos", "scandal", "news", "latest", "breaking",
+    "leaked", "leak", "clip", "clips", "of", "the", "and", "de", "la"
+}
+
+def publisher_candidate(url, keyword="", title=""):
+    """Reject navigational/search results and unrelated name collisions."""
+    from urllib.parse import urlsplit
+    from html import unescape
+    if not safe_public_url(url):
+        return False
+    parsed = urlsplit(url)
+    host = (parsed.hostname or "").lower()
+    if any(host == bad or host.endswith("." + bad) for bad in DISCOVERY_BLOCKED_HOSTS):
+        return False
+    path = parsed.path.lower().strip("/")
+    if not path or path in ("login", "signup", "video", "videos", "search", "news"):
+        return False
+    if any(x in path for x in ("/login", "/signup", "/privacy", "/terms", "/search/")):
+        return False
+    tokens = [t for t in re.findall(r"[^\\W_]+", keyword.casefold(), re.UNICODE)
+              if len(t) > 2 and t not in DISCOVERY_GENERIC_WORDS]
+    if tokens:
+        haystack = (unescape(title) + " " + urllib.parse.unquote(parsed.path)).casefold()
+        # A named keyword must actually occur in the result, not just a
+        # generic "viral video" search result.
+        if not any(t in haystack for t in tokens):
+            return False
+    return True
+
+
 def discover_keyword(keyword):
     # Every incoming keyword is a discovery request, not a news filter.
     # Keep publisher/category feeds so later cycles monitor the entire section.
@@ -947,7 +983,8 @@ def discover_keyword(keyword):
         url = "https://www.bing.com/search?" + urllib.parse.urlencode(
             {"q": '"' + keyword + '"', "format": "rss", "count": "50"})
         root = ET.fromstring(download(url))
-        candidates = [unescape((n.findtext("link") or "").strip())
+        candidates = [(unescape((n.findtext("link") or "").strip()),
+                       unescape((n.findtext("title") or "").strip()))
                       for n in root.findall(".//item")[:50]]
     except Exception as exc:
         print("Search unavailable:", type(exc).__name__, str(exc)[:100])
@@ -955,8 +992,10 @@ def discover_keyword(keyword):
 
     added = 0
     checked = set()
-    for link in candidates:
-        if not safe_public_url(link):
+    rejected = 0
+    for link, title in candidates:
+        if not publisher_candidate(link, keyword, title):
+            rejected += 1
             continue
         parsed = urlsplit(link)
         home = parsed.scheme + "://" + parsed.netloc + "/"
@@ -977,7 +1016,7 @@ def discover_keyword(keyword):
         for page in pages[1:]:
             try:
                 section_html = download(page)[:250000]
-                if valid_news_section(page, section_html):
+                if publisher_candidate(page) and valid_news_section(page, section_html):
                     category = page
                     break
             except Exception as exc:
@@ -1012,6 +1051,8 @@ def discover_keyword(keyword):
         # Common WordPress category feeds are tried only when they validate.
         feeds = []
         for page in pages:
+            if page != home and page != link and page != category:
+                continue
             feeds.extend(discover_feeds_from_page(page))
             path = urlsplit(page).path.rstrip("/")
             if path and any(x in path.lower() for x in
@@ -1040,11 +1081,16 @@ def discover_keyword(keyword):
                 entry["site_url"] = parsed_old.scheme + "://" + parsed_old.netloc + "/"
         if not entry.get("category_url") and entry.get("site_url"):
             entry["status"] = "pending_site"
+    # Discard previously admitted search engines, encyclopedias and software
+    # landing pages. They are not reliable news publisher sources.
+    registry = [entry for entry in registry if isinstance(entry, dict)
+                and publisher_candidate(entry.get("article") or entry.get("category_url") or
+                                        entry.get("site_url") or entry.get("feed") or "")]
     registry = prioritize_sources(registry)
     save_json(SOURCES, registry)
     sites = {e.get("site") for e in registry if isinstance(e, dict) and e.get("site")}
     sections = {e.get("category_url") for e in registry if isinstance(e, dict) and e.get("category_url")}
-    return {"feeds_added": added, "checked": len(checked),
+    return {"feeds_added": added, "checked": len(checked), "rejected": rejected,
             "new_sites": len(sites - before_sites),
             "new_sections": len(sections - before_sections),
             "total_sites": len(sites), "total_sections": len(sections),
@@ -1122,6 +1168,7 @@ def run_commands():
                     stats = discover_keyword(keyword)
                     recent[key] = time.time()
                     sent = send(f"Checked {stats['checked']} articles for: {keyword}. "
+                                f"Rejected unrelated results: {stats['rejected']}. "
                                 f"New sites: {stats['new_sites']}; new sections: "
                                 f"{stats['new_sections']}; new RSS: {stats['feeds_added']}. "
                                 f"Total saved sites: {stats['total_sites']}; "
