@@ -12,7 +12,8 @@
       "category URL",
       "recognizable section",
       "article URL"
-    ]
+    ],
+    "site_url": "https://www.bbc.com/"
   },
   {
     "feed": "https://en.m.wikipedia.org/w/index.php?title=Special:RecentChanges&feed=atom",
@@ -85,6 +86,132 @@
     ]
   },
   {
+    "feed": "https://www.kristv.com/index.rss",
+    "site": "www.kristv.com",
+    "article": "https://www.kristv.com/",
+    "category_url": "",
+    "status": "verified_feed",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:18.064583+00:00",
+    "source_score": 65,
+    "score_reasons": [
+      "verified feed",
+      "article URL"
+    ]
+  },
+  {
+    "feed": "https://www.kristv.com/news/local-news.rss",
+    "site": "www.kristv.com",
+    "article": "https://www.kristv.com/",
+    "category_url": "",
+    "status": "verified_feed",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:18.176378+00:00",
+    "source_score": 65,
+    "score_reasons": [
+      "verified feed",
+      "article URL"
+    ]
+  },
+  {
+    "feed": "https://www.kristv.com/news/national-news.rss",
+    "site": "www.kristv.com",
+    "article": "https://www.kristv.com/",
+    "category_url": "",
+    "status": "verified_feed",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:18.406023+00:00",
+    "source_score": 65,
+    "score_reasons": [
+      "verified feed",
+      "article URL"
+    ]
+  },
+  {
+    "feed": "https://www.kristv.com/news/political/elections.rss",
+    "site": "www.kristv.com",
+    "article": "https://www.kristv.com/",
+    "category_url": "",
+    "status": "verified_feed",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:18.661074+00:00",
+    "source_score": 65,
+    "score_reasons": [
+      "verified feed",
+      "article URL"
+    ]
+  },
+  {
+    "feed": "https://www.kristv.com/news/6-investigates.rss",
+    "site": "www.kristv.com",
+    "article": "https://www.kristv.com/",
+    "category_url": "",
+    "status": "verified_feed",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:18.988016+00:00",
+    "source_score": 65,
+    "score_reasons": [
+      "verified feed",
+      "article URL"
+    ]
+  },
+  {
+    "feed": "https://www.kristv.com/news/local-news/facing-danger.rss",
+    "site": "www.kristv.com",
+    "article": "https://www.kristv.com/",
+    "category_url": "",
+    "status": "verified_feed",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:19.288981+00:00",
+    "source_score": 65,
+    "score_reasons": [
+      "verified feed",
+      "article URL"
+    ]
+  },
+  {
+    "feed": "https://www.kristv.com/news/texas-news.rss",
+    "site": "www.kristv.com",
+    "article": "https://www.kristv.com/",
+    "category_url": "",
+    "status": "verified_feed",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:19.480970+00:00",
+    "source_score": 65,
+    "score_reasons": [
+      "verified feed",
+      "article URL"
+    ]
+  },
+  {
+    "feed": "https://www.kristv.com/news/world-news.rss",
+    "site": "www.kristv.com",
+    "article": "https://www.kristv.com/",
+    "category_url": "",
+    "status": "verified_feed",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:19.837506+00:00",
+    "source_score": 65,
+    "score_reasons": [
+      "verified feed",
+      "article URL"
+    ]
+  },
+  {
+    "feed": "https://www.kristv.com/entertainment.rss",
+    "site": "www.kristv.com",
+    "article": "https://www.kristv.com/",
+    "category_url": "",
+    "status": "verified_feed",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:20.147690+00:00",
+    "source_score": 65,
+    "score_reasons": [
+      "verified feed",
+      "article URL"
+    ]
+  },
+  {
     "site": "monica.im",
     "article": "https://monica.im/",
     "category_url": "https://monica.im/en/tools#aiModels",
@@ -96,7 +223,8 @@
     "score_reasons": [
       "category URL",
       "article URL"
-    ]
+    ],
+    "site_url": "https://monica.im/"
   },
   {
     "site": "en.m.wikipedia.org",
@@ -110,7 +238,8 @@
     "score_reasons": [
       "category URL",
       "article URL"
-    ]
+    ],
+    "site_url": "https://en.m.wikipedia.org/"
   },
   {
     "site": "www.bing.com",
@@ -126,68 +255,410 @@
       "recognizable section",
       "article URL",
       "weak section URL"
-    ]
+    ],
+    "site_url": "https://www.bing.com/"
   },
   {
     "site": "en.m.wikipedia.org",
     "article": "https://en.m.wikipedia.org/wiki/Monica_(singer)",
     "category_url": "",
     "feed": null,
-    "status": "pending_feed",
+    "status": "pending_site",
     "seed": "monica kabir viral video",
     "added_at": "2026-12-24T16:00:04.228415+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
-    ]
+    ],
+    "site_url": "https://en.m.wikipedia.org/"
   },
   {
     "site": "monica.im",
     "article": "https://monica.im/login",
     "category_url": "",
     "feed": null,
-    "status": "pending_feed",
+    "status": "pending_site",
     "seed": "monica kabir viral video",
     "added_at": "2026-12-24T16:00:04.836469+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
-    ]
+    ],
+    "site_url": "https://monica.im/"
   },
   {
     "site": "www.monicavinader.com",
     "article": "https://www.monicavinader.com/",
     "category_url": "",
     "feed": null,
-    "status": "pending_feed",
+    "status": "pending_site",
     "seed": "monica kabir viral video",
     "added_at": "2026-12-24T16:00:06.232911+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
-    ]
+    ],
+    "site_url": "https://www.monicavinader.com/"
   },
   {
     "site": "www.youtube.com",
     "article": "https://www.youtube.com/playlist",
     "category_url": "",
     "feed": null,
-    "status": "pending_feed",
+    "status": "pending_site",
     "seed": "monica kabir viral video",
     "added_at": "2026-12-24T16:00:08.855544+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
-    ]
+    ],
+    "site_url": "https://www.youtube.com/"
   },
   {
     "site": "monicaandandy.com",
     "article": "https://monicaandandy.com/",
     "category_url": "",
     "feed": null,
-    "status": "pending_feed",
+    "status": "pending_site",
     "seed": "monica kabir viral video",
     "added_at": "2026-12-24T16:00:09.688127+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://monicaandandy.com/"
+  },
+  {
+    "site": "www.instagram.com",
+    "article": "https://www.instagram.com/monicadenise/",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "monica kabir viral video",
+    "added_at": "2026-12-24T16:00:10.709385+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://www.instagram.com/"
+  },
+  {
+    "site": "www.monicahq.com",
+    "article": "https://www.monicahq.com/",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "monica kabir viral video",
+    "added_at": "2026-12-24T16:00:11.555733+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://www.monicahq.com/"
+  },
+  {
+    "site": "platform.monica.im",
+    "article": "https://platform.monica.im/dashboard",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "monica kabir viral video",
+    "added_at": "2026-12-24T16:00:13.135641+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://platform.monica.im/"
+  },
+  {
+    "site": "momlovesbest.com",
+    "article": "https://momlovesbest.com/kayla-name-meaning",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "kayla nicole jones viral video",
+    "added_at": "2026-12-24T16:19:19.540660+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://momlovesbest.com/"
+  },
+  {
+    "site": "www.youtube.com",
+    "article": "https://www.youtube.com/channel/UC4py-WMYNOmLVQ0meVRRAOw/videos",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "kayla nicole jones viral video",
+    "added_at": "2026-12-24T16:19:19.913768+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://www.youtube.com/"
+  },
+  {
+    "site": "nameberry.com",
+    "article": "https://nameberry.com/name/kayla",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "kayla nicole jones viral video",
+    "added_at": "2026-12-24T16:19:20.410630+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://nameberry.com/"
+  },
+  {
+    "site": "www.momjunction.com",
+    "article": "https://www.momjunction.com/baby-names/kayla/",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "kayla nicole jones viral video",
+    "added_at": "2026-12-24T16:19:21.091201+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://www.momjunction.com/"
+  },
+  {
+    "site": "www.tiktok.com",
+    "article": "https://www.tiktok.com/@kaylathayla",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "kayla nicole jones viral video",
+    "added_at": "2026-12-24T16:19:21.488299+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://www.tiktok.com/"
+  },
+  {
+    "site": "m.youtube.com",
+    "article": "https://m.youtube.com/watch",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "kayla nicole jones viral video",
+    "added_at": "2026-12-24T16:19:23.306693+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://m.youtube.com/"
+  },
+  {
+    "site": "www.tiktok.com",
+    "article": "https://www.tiktok.com/@kaylamalecc",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "kayla nicole jones viral video",
+    "added_at": "2026-12-24T16:19:27.170172+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://www.tiktok.com/"
+  },
+  {
+    "site": "www.babycenter.com",
+    "article": "https://www.babycenter.com/baby-names/details/kayla-2499",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "kayla nicole jones viral video",
+    "added_at": "2026-12-24T16:19:28.628455+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://www.babycenter.com/"
+  },
+  {
+    "site": "www.youtube.com",
+    "article": "https://www.youtube.com/@YouTube/video",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:19.068868+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://www.youtube.com/"
+  },
+  {
+    "site": "www.youtube.com",
+    "article": "https://www.youtube.com/Video",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:20.200466+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://www.youtube.com/"
+  },
+  {
+    "site": "vimeo.com",
+    "article": "https://vimeo.com/watch",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:21.582745+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://vimeo.com/"
+  },
+  {
+    "site": "www.google.com",
+    "article": "https://www.google.com/videohp",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:22.057974+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://www.google.com/"
+  },
+  {
+    "site": "www.primevideo.com",
+    "article": "https://www.primevideo.com/storefront/home/home",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:25.617851+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://www.primevideo.com/"
+  },
+  {
+    "site": "www.primevideo.com",
+    "article": "https://www.primevideo.com/collection/IncludedwithPrime",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:30.881018+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://www.primevideo.com/"
+  },
+  {
+    "site": "vimeo.com",
+    "article": "https://vimeo.com/",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:32.679859+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://vimeo.com/"
+  },
+  {
+    "site": "www.tiktok.com",
+    "article": "https://www.tiktok.com/en/",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:33.740802+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ],
+    "site_url": "https://www.tiktok.com/"
+  },
+  {
+    "site": "en.m.wikipedia.org",
+    "article": "https://en.m.wikipedia.org/wiki/Kris",
+    "category_url": "",
+    "site_url": "https://en.m.wikipedia.org/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:10.555049+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "deltarune.wiki",
+    "article": "https://deltarune.wiki/w/Kris",
+    "category_url": "",
+    "site_url": "https://deltarune.wiki/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:10.922692+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "deltarune.fandom.com",
+    "article": "https://deltarune.fandom.com/wiki/Kris_Dreemurr",
+    "category_url": "",
+    "site_url": "https://deltarune.fandom.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:11.265612+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "en.m.wikipedia.org",
+    "article": "https://en.m.wikipedia.org/wiki/Kris_Kristofferson",
+    "category_url": "",
+    "site_url": "https://en.m.wikipedia.org/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:11.499707+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.kristv.com",
+    "article": "https://www.kristv.com/",
+    "category_url": "",
+    "site_url": "https://www.kristv.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:17.513824+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
@@ -195,246 +666,69 @@
   },
   {
     "site": "www.instagram.com",
-    "article": "https://www.instagram.com/monicadenise/",
+    "article": "https://www.instagram.com/krisjenner/",
     "category_url": "",
+    "site_url": "https://www.instagram.com/",
     "feed": null,
-    "status": "pending_feed",
-    "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:10.709385+00:00",
+    "status": "pending_site",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:21.076797+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
     ]
   },
   {
-    "site": "www.monicahq.com",
-    "article": "https://www.monicahq.com/",
+    "site": "www.britannica.com",
+    "article": "https://www.britannica.com/biography/Kris-Kristofferson",
     "category_url": "",
+    "site_url": "https://www.britannica.com/",
     "feed": null,
-    "status": "pending_feed",
-    "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:11.555733+00:00",
+    "status": "pending_site",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:22.239578+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
     ]
   },
   {
-    "site": "platform.monica.im",
-    "article": "https://platform.monica.im/dashboard",
+    "site": "m.imdb.com",
+    "article": "https://m.imdb.com/name/nm6806246/",
     "category_url": "",
+    "site_url": "https://m.imdb.com/",
     "feed": null,
-    "status": "pending_feed",
-    "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:13.135641+00:00",
+    "status": "pending_site",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:22.752406+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
     ]
   },
   {
-    "site": "momlovesbest.com",
-    "article": "https://momlovesbest.com/kayla-name-meaning",
+    "site": "m.imdb.com",
+    "article": "https://m.imdb.com/name/nm0001434/",
     "category_url": "",
+    "site_url": "https://m.imdb.com/",
     "feed": null,
-    "status": "pending_feed",
-    "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:19.540660+00:00",
+    "status": "pending_site",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:23.077713+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
     ]
   },
   {
-    "site": "www.youtube.com",
-    "article": "https://www.youtube.com/channel/UC4py-WMYNOmLVQ0meVRRAOw/videos",
+    "site": "www.kreissteakhouse.com",
+    "article": "https://www.kreissteakhouse.com/",
     "category_url": "",
+    "site_url": "https://www.kreissteakhouse.com/",
     "feed": null,
-    "status": "pending_feed",
-    "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:19.913768+00:00",
-    "source_score": 35,
-    "score_reasons": [
-      "article URL"
-    ]
-  },
-  {
-    "site": "nameberry.com",
-    "article": "https://nameberry.com/name/kayla",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:20.410630+00:00",
-    "source_score": 35,
-    "score_reasons": [
-      "article URL"
-    ]
-  },
-  {
-    "site": "www.momjunction.com",
-    "article": "https://www.momjunction.com/baby-names/kayla/",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:21.091201+00:00",
-    "source_score": 35,
-    "score_reasons": [
-      "article URL"
-    ]
-  },
-  {
-    "site": "www.tiktok.com",
-    "article": "https://www.tiktok.com/@kaylathayla",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:21.488299+00:00",
-    "source_score": 35,
-    "score_reasons": [
-      "article URL"
-    ]
-  },
-  {
-    "site": "m.youtube.com",
-    "article": "https://m.youtube.com/watch",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:23.306693+00:00",
-    "source_score": 35,
-    "score_reasons": [
-      "article URL"
-    ]
-  },
-  {
-    "site": "www.tiktok.com",
-    "article": "https://www.tiktok.com/@kaylamalecc",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:27.170172+00:00",
-    "source_score": 35,
-    "score_reasons": [
-      "article URL"
-    ]
-  },
-  {
-    "site": "www.babycenter.com",
-    "article": "https://www.babycenter.com/baby-names/details/kayla-2499",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:28.628455+00:00",
-    "source_score": 35,
-    "score_reasons": [
-      "article URL"
-    ]
-  },
-  {
-    "site": "www.youtube.com",
-    "article": "https://www.youtube.com/@YouTube/video",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "video filtrado de yurley corona",
-    "added_at": "2026-12-24T16:36:19.068868+00:00",
-    "source_score": 35,
-    "score_reasons": [
-      "article URL"
-    ]
-  },
-  {
-    "site": "www.youtube.com",
-    "article": "https://www.youtube.com/Video",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "video filtrado de yurley corona",
-    "added_at": "2026-12-24T16:36:20.200466+00:00",
-    "source_score": 35,
-    "score_reasons": [
-      "article URL"
-    ]
-  },
-  {
-    "site": "vimeo.com",
-    "article": "https://vimeo.com/watch",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "video filtrado de yurley corona",
-    "added_at": "2026-12-24T16:36:21.582745+00:00",
-    "source_score": 35,
-    "score_reasons": [
-      "article URL"
-    ]
-  },
-  {
-    "site": "www.google.com",
-    "article": "https://www.google.com/videohp",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "video filtrado de yurley corona",
-    "added_at": "2026-12-24T16:36:22.057974+00:00",
-    "source_score": 35,
-    "score_reasons": [
-      "article URL"
-    ]
-  },
-  {
-    "site": "www.primevideo.com",
-    "article": "https://www.primevideo.com/storefront/home/home",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "video filtrado de yurley corona",
-    "added_at": "2026-12-24T16:36:25.617851+00:00",
-    "source_score": 35,
-    "score_reasons": [
-      "article URL"
-    ]
-  },
-  {
-    "site": "www.primevideo.com",
-    "article": "https://www.primevideo.com/collection/IncludedwithPrime",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "video filtrado de yurley corona",
-    "added_at": "2026-12-24T16:36:30.881018+00:00",
-    "source_score": 35,
-    "score_reasons": [
-      "article URL"
-    ]
-  },
-  {
-    "site": "vimeo.com",
-    "article": "https://vimeo.com/",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "video filtrado de yurley corona",
-    "added_at": "2026-12-24T16:36:32.679859+00:00",
-    "source_score": 35,
-    "score_reasons": [
-      "article URL"
-    ]
-  },
-  {
-    "site": "www.tiktok.com",
-    "article": "https://www.tiktok.com/en/",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "video filtrado de yurley corona",
-    "added_at": "2026-12-24T16:36:33.740802+00:00",
+    "status": "pending_site",
+    "seed": "KRIS LAWRENCE SCANDAL VIDEO",
+    "added_at": "2026-12-24T16:48:23.550584+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
