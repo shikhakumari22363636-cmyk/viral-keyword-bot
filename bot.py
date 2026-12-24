@@ -871,6 +871,40 @@ def verify_feed(url):
         print("Feed validation error:", type(exc).__name__)
         return False
 
+def find_article_sections(article_url, html):
+    """Find publisher section links from article metadata and breadcrumbs."""
+    from bs4 import BeautifulSoup
+    from urllib.parse import urljoin, urlsplit
+    soup = BeautifulSoup(html, "html.parser")
+    host = urlsplit(article_url).hostname
+    sections = []
+    selectors = (
+        'a[rel~="category"], a[rel~="tag"], '
+        '[class*="breadcrumb"] a[href], [itemprop="articleSection"] a[href], '
+        'a[href*="/category/"], a[href*="/entertainment"], '
+        'a[href*="/celebrity"], a[href*="/news/"]'
+    )
+    for a in soup.select(selectors):
+        candidate = urljoin(article_url, a.get("href", ""))
+        path = urlsplit(candidate).path.rstrip("/")
+        if (safe_public_url(candidate) and urlsplit(candidate).hostname == host
+                and path and candidate.rstrip("/") != article_url.rstrip("/")
+                and candidate not in sections):
+            sections.append(candidate)
+    for meta in soup.select('meta[property="article:section"], meta[name="article:section"]'):
+        label = (meta.get("content") or "").strip()
+        if not label:
+            continue
+        for a in soup.select("a[href]"):
+            if a.get_text(" ", strip=True).casefold() == label.casefold():
+                candidate = urljoin(article_url, a.get("href", ""))
+                if (safe_public_url(candidate) and urlsplit(candidate).hostname == host
+                        and urlsplit(candidate).path.strip("/") and candidate not in sections):
+                    sections.insert(0, candidate)
+                    break
+    return sections[:8]
+
+
 def discover_keyword(keyword):
     # Every incoming keyword is a discovery request, not a news filter.
     # Keep publisher/category feeds so later cycles monitor the entire section.
@@ -906,43 +940,29 @@ def discover_keyword(keyword):
         checked.add(article_key)
         pages = [link]
         try:
-            from html.parser import HTMLParser
-            from urllib.parse import urljoin
-            class Categories(HTMLParser):
-                def __init__(self):
-                    super().__init__()
-                    self.links = []
-                def handle_starttag(self, tag, attrs):
-                    if tag != "a":
-                        return
-                    a = dict(attrs)
-                    href = a.get("href", "")
-                    rel = a.get("rel", "").lower()
-                    cls = a.get("class", "").lower()
-                    if any(x in (href + " " + rel + " " + cls).lower()
-                           for x in ("/category/", "/tag/", "/entertainment",
-                                     "/celebrity", "/news/", "category", "breadcrumb")):
-                        self.links.append(href)
-            parser = Categories()
-            parser.feed(download(link).decode("utf-8", errors="replace")[:250000])
-            for href in parser.links[:30]:
-                page = urljoin(link, href)
-                if (safe_public_url(page) and urlsplit(page).hostname == parsed.hostname
-                        and page not in pages):
-                    pages.append(page)
-                if len(pages) >= 9:
-                    break
+            html = download(link).decode("utf-8", errors="replace")[:350000]
+            pages.extend(find_article_sections(link, html))
         except Exception as exc:
             print("Category discovery error:", type(exc).__name__)
+        # Only verified section candidates; do not substitute the homepage.
+        category = ""
+        for page in pages[1:]:
+            try:
+                from bs4 import BeautifulSoup
+                section_html = download(page)[:200000]
+                soup = BeautifulSoup(section_html, "html.parser")
+                if soup.select("article a[href], h2 a[href], h3 a[href], main a[href]"):
+                    category = page
+                    break
+            except Exception as exc:
+                print("Section validation error:", type(exc).__name__)
         pages.append(home)
         # Keep the actual article and discovered category even when no RSS exists.
         # Feed discovery can be retried later; a missing feed must not erase the site.
-        category_pages = [p for p in pages[1:] if p != home]
-        category = category_pages[0] if category_pages else ""
         if article_key not in known_pages and len(registry) < MAX_SOURCES:
             registry.append({"site": parsed.netloc, "article": article_key,
                              "category_url": category, "feed": None,
-                             "status": "pending_feed",
+                             "status": "pending_feed" if category else "pending_category",
                              "seed": keyword,
                              "added_at": datetime.now(timezone.utc).isoformat()})
             known_pages.add(article_key)
@@ -1040,7 +1060,16 @@ def run_commands():
                         added, checked = discover_keyword(keyword)
                         # Record the keyword even when a Telegram retry duplicates an update.
                         recent[key] = time.time()
-                        send(f"Saved: {keyword}. Checked {checked} candidate sites; added {added} verified RSS feeds.")
+                        registry = read_json(SOURCES, [])
+                        matching = [e for e in registry if isinstance(e, dict)
+                                    and e.get("seed") == keyword]
+                        sections = len({e.get("category_url") for e in matching
+                                        if e.get("category_url")})
+                        saved_sites = len({e.get("site") for e in matching if e.get("site")})
+                        send(f"Saved: {keyword}. Checked {checked} articles; "
+                             f"saved {saved_sites} sites, {sections} category pages; "
+                             f"added {added} new verified RSS feeds. "
+                             "Zero feeds does not mean zero saved sites.")
                     else:
                         print("Skipping repeated keyword within 15 minutes:", keyword)
                 else:
