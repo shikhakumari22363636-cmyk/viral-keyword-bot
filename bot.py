@@ -1058,7 +1058,8 @@ if __name__ == "__main__":
     if "--self-test" in sys.argv:
         assert callable(fetch_saved_category_pages)
         assert source_score({"site":"example.com", "category_url":"https://example.com/news/"})[0] > source_score({"site":"example.com"})[0]
-        assert len(prioritize_sources([{"feed":"https://example.com/rss","status":"verified_feed"},{"feed":"https://example.com/rss","status":"verified_feed"}])) == 1\n        assert "CN" in REGIONS and "BR" in REGIONS and "ZA" in REGIONS
+        assert len(prioritize_sources([{"feed":"https://example.com/rss","status":"verified_feed"},{"feed":"https://example.com/rss","status":"verified_feed"}])) == 1
+        assert "CN" in REGIONS and "BR" in REGIONS and "ZA" in REGIONS
         assert not acceptable("private intimate video leak")
         assert len(SELECTED_KEYWORDS) == 19
         assert "HTTPError" in open(__file__, encoding="utf-8").read()
