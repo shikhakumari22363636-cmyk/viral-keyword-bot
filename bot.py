@@ -872,37 +872,63 @@ def verify_feed(url):
         return False
 
 def find_article_sections(article_url, html):
-    """Find publisher section links from article metadata and breadcrumbs."""
+    """Rank actual publisher section URLs; never use tags or unrelated links."""
+    from bs4 import BeautifulSoup
+    from urllib.parse import urljoin, urlsplit, urlunsplit
+    soup = BeautifulSoup(html, "html.parser")
+    article = urlsplit(article_url)
+    host = article.hostname
+    candidates = {}
+    def add(href, weight):
+        if not href:
+            return
+        url = urljoin(article_url, href)
+        p = urlsplit(url)
+        path = p.path.rstrip("/")
+        if (not safe_public_url(url) or p.hostname != host or not path
+                or path == article.path.rstrip("/")
+                or path.lower().startswith(("/tag/", "/author/", "/search/"))):
+            return
+        url = urlunsplit((p.scheme, p.netloc, path + "/", "", ""))
+        candidates[url] = max(weight, candidates.get(url, 0))
+    for a in soup.select('a[rel~="category"], [class*="breadcrumb"] a[href], '
+                         '[itemprop="articleSection"] a[href], '
+                         'a[href*="/category/"], a[href*="/entertainment/"], '
+                         'a[href*="/celebrity/"], a[href*="/news/"]'):
+        href = a.get("href", "")
+        weight = 10 if a.find_parent(class_=lambda v: v and "breadcrumb" in str(v).lower()) else 7
+        add(href, weight)
+    labels = [m.get("content", "").strip() for m in soup.select(
+        'meta[property="article:section"], meta[name="article:section"]')]
+    for label in labels:
+        if label:
+            for a in soup.select("a[href]"):
+                if a.get_text(" ", strip=True).casefold() == label.casefold():
+                    add(a.get("href"), 12)
+    # Article URLs often contain the publisher's real section path.
+    parts = [p for p in article.path.split("/") if p]
+    if len(parts) >= 2:
+        prefix = "/" + parts[0] + "/"
+        if parts[0].lower() not in ("2023", "2024", "2025", "2026", "2027", "article", "story", "stories"):
+            add(prefix, 4)
+    return [url for url, _ in sorted(candidates.items(), key=lambda x: -x[1])[:12]]
+
+
+def valid_news_section(url, html):
+    """Require multiple distinct article-like links on the candidate section."""
     from bs4 import BeautifulSoup
     from urllib.parse import urljoin, urlsplit
     soup = BeautifulSoup(html, "html.parser")
-    host = urlsplit(article_url).hostname
-    sections = []
-    selectors = (
-        'a[rel~="category"], a[rel~="tag"], '
-        '[class*="breadcrumb"] a[href], [itemprop="articleSection"] a[href], '
-        'a[href*="/category/"], a[href*="/entertainment"], '
-        'a[href*="/celebrity"], a[href*="/news/"]'
-    )
-    for a in soup.select(selectors):
-        candidate = urljoin(article_url, a.get("href", ""))
-        path = urlsplit(candidate).path.rstrip("/")
-        if (safe_public_url(candidate) and urlsplit(candidate).hostname == host
-                and path and candidate.rstrip("/") != article_url.rstrip("/")
-                and candidate not in sections):
-            sections.append(candidate)
-    for meta in soup.select('meta[property="article:section"], meta[name="article:section"]'):
-        label = (meta.get("content") or "").strip()
-        if not label:
-            continue
-        for a in soup.select("a[href]"):
-            if a.get_text(" ", strip=True).casefold() == label.casefold():
-                candidate = urljoin(article_url, a.get("href", ""))
-                if (safe_public_url(candidate) and urlsplit(candidate).hostname == host
-                        and urlsplit(candidate).path.strip("/") and candidate not in sections):
-                    sections.insert(0, candidate)
-                    break
-    return sections[:8]
+    host = urlsplit(url).hostname
+    links = set()
+    for a in soup.select("article a[href], h2 a[href], h3 a[href], main a[href]"):
+        target = urljoin(url, a.get("href", ""))
+        p = urlsplit(target)
+        if (safe_public_url(target) and p.hostname == host
+                and p.path.rstrip("/") != urlsplit(url).path.rstrip("/")
+                and len(a.get_text(" ", strip=True)) >= 12):
+            links.add(p.path)
+    return len(links) >= 2
 
 
 def discover_keyword(keyword):
@@ -950,10 +976,8 @@ def discover_keyword(keyword):
         category = ""
         for page in pages[1:]:
             try:
-                from bs4 import BeautifulSoup
-                section_html = download(page)[:200000]
-                soup = BeautifulSoup(section_html, "html.parser")
-                if soup.select("article a[href], h2 a[href], h3 a[href], main a[href]"):
+                section_html = download(page)[:250000]
+                if valid_news_section(page, section_html):
                     category = page
                     break
             except Exception as exc:
