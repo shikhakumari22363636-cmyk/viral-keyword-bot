@@ -864,10 +864,16 @@ def discover_keyword(keyword):
     return added, len(checked)
 
 def run_commands():
-    state = read_json(
-        STATE, {"offset": 0}
-    )
+    state = read_json(STATE, {"offset": 0, "recent_keywords": {}})
+    if not isinstance(state, dict):
+        state = {"offset": 0, "recent_keywords": {}}
     offset = int(state.get("offset", 0))
+    recent = state.get("recent_keywords", {})
+    if not isinstance(recent, dict):
+        recent = {}
+    now = time.time()
+    recent = {k: v for k, v in recent.items()
+              if isinstance(v, (int, float)) and 0 <= now - v < 900}
 
     try:
         result = telegram(
@@ -921,8 +927,14 @@ def run_commands():
             elif not command.startswith("/"):
                 keyword = (message.get("text") or "").strip()
                 if 2 <= len(keyword) <= 100 and len(keyword.splitlines()) == 1:
-                    added, checked = discover_keyword(keyword)
-                    send(f"Saved: {keyword}. Checked {checked} candidate sites; added {added} verified RSS feeds.")
+                    key = normalize(keyword)
+                    if key not in recent:
+                        added, checked = discover_keyword(keyword)
+                        # Record the keyword even when a Telegram retry duplicates an update.
+                        recent[key] = time.time()
+                        send(f"Saved: {keyword}. Checked {checked} candidate sites; added {added} verified RSS feeds.")
+                    else:
+                        print("Skipping repeated keyword within 15 minutes:", keyword)
                 else:
                     send("Send one name or keyword (2–100 characters).")
 
@@ -930,10 +942,7 @@ def run_commands():
             offset, next_offset
         )
 
-    save_json(
-        STATE,
-        {"offset": offset}
-    )
+    save_json(STATE, {"offset": offset, "recent_keywords": recent})
 
     print("Command offset:", offset)
 
