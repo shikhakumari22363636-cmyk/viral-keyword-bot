@@ -584,7 +584,7 @@ def fetch_saved_feeds():
     cutoff = datetime.now(timezone.utc) - timedelta(hours=8)
     output = []
     for entry in feeds:
-        if not isinstance(entry, dict) or not safe_public_url(entry.get("feed", "")):
+        if not isinstance(entry, dict) or not safe_public_url(entry.get("feed") or ""):
             continue
         try:
             data = download(entry["feed"])
@@ -821,7 +821,8 @@ def discover_keyword(keyword):
     registry = read_json(SOURCES, [])
     if not isinstance(registry, list):
         registry = []
-    existing = {e.get("feed") for e in registry if isinstance(e, dict)}
+    existing = {e.get("feed") for e in registry if isinstance(e, dict) and e.get("feed")}
+    known_pages = {e.get("article") for e in registry if isinstance(e, dict) and e.get("article")}
     try:
         url = "https://www.bing.com/search?" + urllib.parse.urlencode(
             {"q": '"' + keyword + '"', "format": "rss", "count": "50"})
@@ -876,6 +877,17 @@ def discover_keyword(keyword):
         except Exception as exc:
             print("Category discovery error:", type(exc).__name__)
         pages.append(home)
+        # Keep the actual article and discovered category even when no RSS exists.
+        # Feed discovery can be retried later; a missing feed must not erase the site.
+        category_pages = [p for p in pages[1:] if p != home]
+        category = category_pages[0] if category_pages else ""
+        if article_key not in known_pages and len(registry) < MAX_SOURCES:
+            registry.append({"site": parsed.netloc, "article": article_key,
+                             "category_url": category, "feed": None,
+                             "status": "pending_feed",
+                             "seed": keyword,
+                             "added_at": datetime.now(timezone.utc).isoformat()})
+            known_pages.add(article_key)
         # Discover publisher-advertised RSS/Atom feeds on article and category pages.
         # Common WordPress category feeds are tried only when they validate.
         feeds = []
@@ -890,7 +902,9 @@ def discover_keyword(keyword):
                 break
             if feed not in existing and verify_feed(feed):
                 registry.append({"feed": feed, "site": parsed.netloc,
-                                 "seed": keyword, "added_at": datetime.now(timezone.utc).isoformat()})
+                                 "article": article_key, "category_url": category,
+                                 "status": "verified_feed", "seed": keyword,
+                                 "added_at": datetime.now(timezone.utc).isoformat()})
                 existing.add(feed)
                 added += 1
         if len(registry) >= MAX_SOURCES:
@@ -993,6 +1007,7 @@ if __name__ == "__main__":
         assert adult_relevant("Adult creator trending news")
         assert not adult_relevant("Football viral video scandal")
         assert short_topic("Monika Kabir viral video - News")
+        assert not safe_public_url(None or "")
         assert "for item in distinct_items(batch):" in open(__file__, encoding="utf-8").read()
         assert len(rank([{"keyword": "Monika Kabir viral video", "code": "BD", "source": "News", "published": "2026-12-24T00:00:00+00:00"}])) == 1
         print("Self-test passed")
