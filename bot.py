@@ -1047,27 +1047,8 @@ def discover_keyword(keyword):
                 if not entry.get("category_url") and entry.get("status") in (
                         "pending_category", "pending_feed"):
                     entry["status"] = "pending_site"
-        # Discover publisher-advertised RSS/Atom feeds on article and category pages.
-        # Common WordPress category feeds are tried only when they validate.
-        feeds = []
-        for page in pages:
-            if page != home and page != link and page != category:
-                continue
-            feeds.extend(discover_feeds_from_page(page))
-            path = urlsplit(page).path.rstrip("/")
-            if path and any(x in path.lower() for x in
-                            ("/category/", "/tag/", "/entertainment", "/celebrity")):
-                feeds.append(page.rstrip("/") + "/feed/")
-        for feed in dict.fromkeys(feeds):
-            if len(registry) >= MAX_SOURCES:
-                break
-            if feed not in existing and verify_feed(feed):
-                registry.append({"feed": feed, "site": parsed.netloc,
-                                 "article": article_key, "category_url": category,
-                                 "status": "verified_feed", "seed": keyword,
-                                 "added_at": datetime.now(timezone.utc).isoformat()})
-                existing.add(feed)
-                added += 1
+        # Direct publisher/section monitoring is the primary method.
+        # Do not crawl or save unrelated site-wide RSS feeds.
         if len(registry) >= MAX_SOURCES:
             break
     # Backfill old RSS-less sources so they remain monitored without new keywords.
@@ -1189,6 +1170,9 @@ def run_commands():
 if __name__ == "__main__":
     if "--self-test" in sys.argv:
         assert callable(fetch_saved_category_pages)
+        assert not publisher_candidate("https://en.wikipedia.org/wiki/Monika")
+        assert not publisher_candidate("https://www.kristv.com/", "KRIS LAWRENCE SCANDAL VIDEO")
+        assert publisher_candidate("https://example.com/entertainment/kris-lawrence-story", "KRIS LAWRENCE SCANDAL VIDEO", "Kris Lawrence scandal video")
         assert source_score({"site":"example.com", "category_url":"https://example.com/news/"})[0] > source_score({"site":"example.com"})[0]
         assert len(prioritize_sources([{"feed":"https://example.com/rss","status":"verified_feed"},{"feed":"https://example.com/rss","status":"verified_feed"}])) == 1
         assert "CN" in REGIONS and "BR" in REGIONS and "ZA" in REGIONS
