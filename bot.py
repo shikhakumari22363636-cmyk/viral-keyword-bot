@@ -956,7 +956,7 @@ def publisher_candidate(url, keyword="", title=""):
         return False
     if any(x in path for x in ("/login", "/signup", "/privacy", "/terms", "/search/")):
         return False
-    tokens = [t for t in re.findall(r"[^\\W_]+", keyword.casefold(), re.UNICODE)
+    tokens = [t for t in re.findall(r"[^\W_]+", keyword.casefold(), re.UNICODE)
               if len(t) > 2 and t not in DISCOVERY_GENERIC_WORDS]
     if tokens:
         haystack = (unescape(title) + " " + urllib.parse.unquote(parsed.path)).casefold()
@@ -982,7 +982,7 @@ def discover_keyword(keyword):
     # Search both exact phrase and name-focused variants. Search RSS may
     # return only navigation pages for quoted phrases.
     queries = [keyword]
-    name_terms = [t for t in re.findall(r"[^\\W_]+", keyword, re.UNICODE)
+    name_terms = [t for t in re.findall(r"[^\W_]+", keyword, re.UNICODE)
                   if t.casefold() not in DISCOVERY_GENERIC_WORDS]
     if name_terms and len(name_terms) < len(keyword.split()):
         queries.append(" ".join(name_terms) + " news")
