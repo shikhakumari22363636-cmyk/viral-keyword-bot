@@ -979,16 +979,28 @@ def discover_keyword(keyword):
     known_pages = {e.get("article") for e in registry if isinstance(e, dict) and e.get("article")}
     before_sites = {e.get("site") for e in registry if isinstance(e, dict) and e.get("site")}
     before_sections = {e.get("category_url") for e in registry if isinstance(e, dict) and e.get("category_url")}
-    try:
-        url = "https://www.bing.com/search?" + urllib.parse.urlencode(
-            {"q": '"' + keyword + '"', "format": "rss", "count": "50"})
-        root = ET.fromstring(download(url))
-        candidates = [(unescape((n.findtext("link") or "").strip()),
-                       unescape((n.findtext("title") or "").strip()))
-                      for n in root.findall(".//item")[:50]]
-    except Exception as exc:
-        print("Search unavailable:", type(exc).__name__, str(exc)[:100])
-        candidates = []
+    # Search both exact phrase and name-focused variants. Search RSS may
+    # return only navigation pages for quoted phrases.
+    queries = [keyword]
+    name_terms = [t for t in re.findall(r"[^\\W_]+", keyword, re.UNICODE)
+                  if t.casefold() not in DISCOVERY_GENERIC_WORDS]
+    if name_terms and len(name_terms) < len(keyword.split()):
+        queries.append(" ".join(name_terms) + " news")
+    candidates = []
+    seen_results = set()
+    for query in dict.fromkeys(queries):
+        try:
+            url = "https://www.bing.com/search?" + urllib.parse.urlencode(
+                {"q": query, "format": "rss", "count": "50"})
+            root = ET.fromstring(download(url))
+            for item in root.findall(".//item")[:50]:
+                link = unescape((item.findtext("link") or "").strip())
+                title = unescape((item.findtext("title") or "").strip())
+                if link and link not in seen_results:
+                    seen_results.add(link)
+                    candidates.append((link, title))
+        except Exception as exc:
+            print("Search unavailable:", type(exc).__name__, str(exc)[:100])
 
     added = 0
     checked = set()
@@ -1170,6 +1182,7 @@ def run_commands():
 if __name__ == "__main__":
     if "--self-test" in sys.argv:
         assert callable(fetch_saved_category_pages)
+        assert publisher_candidate("https://example.com/music/olivia-rodrigo-new-song", "OLIVIA RODRIGO VIDEO", "Olivia Rodrigo new video")
         assert not publisher_candidate("https://en.wikipedia.org/wiki/Monika")
         assert not publisher_candidate("https://www.kristv.com/", "KRIS LAWRENCE SCANDAL VIDEO")
         assert publisher_candidate("https://example.com/entertainment/kris-lawrence-story", "KRIS LAWRENCE SCANDAL VIDEO", "Kris Lawrence scandal video")
