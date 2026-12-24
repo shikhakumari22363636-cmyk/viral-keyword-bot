@@ -259,6 +259,21 @@
     "site_url": "https://www.bing.com/"
   },
   {
+    "site": "en.wikipedia.org",
+    "article": "https://en.wikipedia.org/wiki/Monika_(Doki_Doki_Literature_Club!)",
+    "category_url": "https://en.wikipedia.org/wiki/",
+    "site_url": "https://en.wikipedia.org/",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "monika viral video",
+    "added_at": "2026-12-24T16:53:54.081708+00:00",
+    "source_score": 55,
+    "score_reasons": [
+      "category URL",
+      "article URL"
+    ]
+  },
+  {
     "site": "en.m.wikipedia.org",
     "article": "https://en.m.wikipedia.org/wiki/Monica_(singer)",
     "category_url": "",
@@ -729,6 +744,118 @@
     "status": "pending_site",
     "seed": "KRIS LAWRENCE SCANDAL VIDEO",
     "added_at": "2026-12-24T16:48:23.550584+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "doki-doki-literature-club.fandom.com",
+    "article": "https://doki-doki-literature-club.fandom.com/wiki/Monika_(DDLC)",
+    "category_url": "",
+    "site_url": "https://doki-doki-literature-club.fandom.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "monika viral video",
+    "added_at": "2026-12-24T16:53:53.427446+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "characterprofile.fandom.com",
+    "article": "https://characterprofile.fandom.com/wiki/Monika",
+    "category_url": "",
+    "site_url": "https://characterprofile.fandom.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "monika viral video",
+    "added_at": "2026-12-24T16:53:54.666028+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "x.com",
+    "article": "https://x.com/lilmonix3",
+    "category_url": "",
+    "site_url": "https://x.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "monika viral video",
+    "added_at": "2026-12-24T16:53:54.856555+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "villains.fandom.com",
+    "article": "https://villains.fandom.com/wiki/Monika_(Doki_Doki_Literature_Club)",
+    "category_url": "",
+    "site_url": "https://villains.fandom.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "monika viral video",
+    "added_at": "2026-12-24T16:53:55.124159+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "doki-doki-literature-club.fandom.com",
+    "article": "https://doki-doki-literature-club.fandom.com/wiki/Monika's_Talk",
+    "category_url": "",
+    "site_url": "https://doki-doki-literature-club.fandom.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "monika viral video",
+    "added_at": "2026-12-24T16:53:55.269322+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "monica.im",
+    "article": "https://monica.im/home",
+    "category_url": "",
+    "site_url": "https://monica.im/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "monika viral video",
+    "added_at": "2026-12-24T16:53:56.705260+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.monikaafterstory.com",
+    "article": "https://www.monikaafterstory.com/",
+    "category_url": "",
+    "site_url": "https://www.monikaafterstory.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "monika viral video",
+    "added_at": "2026-12-24T16:54:00.622574+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.monika.com",
+    "article": "https://www.monika.com/",
+    "category_url": "",
+    "site_url": "https://www.monika.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "monika viral video",
+    "added_at": "2026-12-24T16:54:01.539902+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
