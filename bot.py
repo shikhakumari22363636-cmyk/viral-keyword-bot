@@ -942,7 +942,9 @@ if __name__ == "__main__":
         assert "CN" in REGIONS and "BR" in REGIONS and "ZA" in REGIONS
         assert not acceptable("private intimate video leak")
         assert len(SELECTED_KEYWORDS) == 19
-        assert "HTTPError" in open(__file__, encoding="utf-8").read()\n        assert safe_public_url("https://example.com/news")\n        assert not safe_public_url("http://127.0.0.1/")
+        assert "HTTPError" in open(__file__, encoding="utf-8").read()
+        assert safe_public_url("https://example.com/news")
+        assert not safe_public_url("http://127.0.0.1/")
         assert adult_relevant("OnlyFans creator controversy")
         assert adult_relevant("Adult creator trending news")
         assert not adult_relevant("Football viral video scandal")
