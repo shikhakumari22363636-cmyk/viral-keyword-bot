@@ -368,12 +368,29 @@ LOCAL_PUBLISHERS = {
     "AU": ["abc.net.au", "theguardian.com"]
 }
 
+# Only publicly reported adult-entertainment industry news; no unrelated scandals.
+ADULT_MARKERS = [
+    "adult entertainment", "adult industry", "adult film", "adult star",
+    "adult actress", "adult actor", "porn industry", "porn star", "pornstar",
+    "onlyfans", "av actress", "av idol", "成人视频", "成人行业",
+    "アダルト", "av女優", "성인 엔터테인먼트", "অ্যাডাল্ট ইন্ডাস্ট্রি",
+    "एडल्ट इंडस्ट्री", "industria adulta", "industria del entretenimiento adulto",
+    "actriz porno", "atriz pornô", "industrie du divertissement adulte",
+    "erotikbranche", "صناعة الترفيه للكبار", "hiburan dewasa",
+    "วงการบันเทิงผู้ใหญ่", "ngành giải trí người lớn",
+    "yetişkin eğlence sektörü", "intrattenimento per adulti"
+]
+
+def adult_relevant(title):
+    value = title.casefold()
+    return acceptable(title) and any(marker.casefold() in value for marker in ADULT_MARKERS)
+
 def parse_news_items(xml_bytes, code, source, cutoff):
     output = []
     root = ET.fromstring(xml_bytes)
     for node in root.findall(".//item")[:30]:
         title = (node.findtext("title") or "").strip()
-        if not title or not acceptable(title):
+        if not title or not adult_relevant(title):
             continue
         try:
             published = parsedate_to_datetime(
@@ -398,7 +415,7 @@ def fetch_local_publishers(code, lang):
     sites = LOCAL_PUBLISHERS.get(code, [])
     if not sites:
         return []
-    terms = TERMS.get(lang, TERMS["en"])
+    terms = ADULT_TERMS.get(lang, ADULT_TERMS["en"])
     # Restrict to the user's existing video/scandal topics.
     topic_query = " OR ".join('"' + t + '"' for t in terms[:5])
     site_query = " OR ".join("site:" + site for site in sites)
@@ -413,10 +430,7 @@ def fetch_local_publishers(code, lang):
         return []
 
 def fetch_region(code, lang):
-    terms = (
-        TERMS.get(lang, TERMS["en"])
-        + ADULT_TERMS.get(lang, ADULT_TERMS["en"])
-    )
+    terms = ADULT_TERMS.get(lang, ADULT_TERMS["en"])
 
     output = []
     cutoff = (
@@ -733,6 +747,8 @@ if __name__ == "__main__":
     if "--self-test" in sys.argv:
         assert "CN" in REGIONS and "BR" in REGIONS and "ZA" in REGIONS
         assert not acceptable("private intimate video leak")
+        assert adult_relevant("OnlyFans creator controversy")
+        assert not adult_relevant("Football viral video scandal")
         assert short_topic("Monika Kabir viral video - News")
         assert "for item in distinct_items(batch):" in open(__file__, encoding="utf-8").read()
         assert len(rank([{"keyword": "Monika Kabir viral video", "code": "BD", "source": "News", "published": "2026-12-24T00:00:00+00:00"}])) == 1
