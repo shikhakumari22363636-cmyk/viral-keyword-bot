@@ -818,29 +818,24 @@ def verify_feed(url):
         return False
 
 def discover_keyword(keyword):
-    # Bing's public RSS search is best-effort; results are not a reliable trend signal.
-    # Only publisher-owned, validated feeds enter the monitoring registry.
-    from urllib.parse import urlsplit
+    # Every incoming keyword is a discovery request, not a news filter.
+    # Keep publisher/category feeds so later cycles monitor the entire section.
+    from urllib.parse import urlsplit, urlunsplit
     from html import unescape
-    seeds = read_json(SEEDS, [])
-    if not isinstance(seeds, list):
-        seeds = []
-    if keyword.casefold() not in {s.casefold() for s in seeds if isinstance(s, str)}:
-        seeds.append(keyword)
-        save_json(SEEDS, seeds[-MAX_SEEDS:])
     registry = read_json(SOURCES, [])
     if not isinstance(registry, list):
         registry = []
+    existing = {e.get("feed") for e in registry if isinstance(e, dict)}
     try:
         url = "https://www.bing.com/search?" + urllib.parse.urlencode(
-            {"q": '"' + keyword + '"', "format": "rss"})
+            {"q": '"' + keyword + '"', "format": "rss", "count": "50"})
         root = ET.fromstring(download(url))
         candidates = [unescape((n.findtext("link") or "").strip())
-                      for n in root.findall(".//item")[:12]]
+                      for n in root.findall(".//item")[:50]]
     except Exception as exc:
         print("Search unavailable:", type(exc).__name__, str(exc)[:100])
         candidates = []
-    existing = {entry.get("feed") for entry in registry if isinstance(entry, dict)}
+
     added = 0
     checked = set()
     for link in candidates:
@@ -848,19 +843,63 @@ def discover_keyword(keyword):
             continue
         parsed = urlsplit(link)
         home = parsed.scheme + "://" + parsed.netloc + "/"
-        if home in checked:
+        # Search results can contain multiple articles from one publisher;
+        # inspect article pages for category links, not just the home page.
+        article_key = urlunsplit((parsed.scheme, parsed.netloc, parsed.path, "", ""))
+        if article_key in checked:
             continue
-        checked.add(home)
-        for feed in discover_feeds_from_page(link) + discover_feeds_from_page(home):
+        checked.add(article_key)
+        pages = [link]
+        try:
+            from html.parser import HTMLParser
+            from urllib.parse import urljoin
+            class Categories(HTMLParser):
+                def __init__(self):
+                    super().__init__()
+                    self.links = []
+                def handle_starttag(self, tag, attrs):
+                    if tag != "a":
+                        return
+                    a = dict(attrs)
+                    href = a.get("href", "")
+                    rel = a.get("rel", "").lower()
+                    cls = a.get("class", "").lower()
+                    if any(x in (href + " " + rel + " " + cls).lower()
+                           for x in ("/category/", "/tag/", "/entertainment",
+                                     "/celebrity", "/news/", "category", "breadcrumb")):
+                        self.links.append(href)
+            parser = Categories()
+            parser.feed(download(link).decode("utf-8", errors="replace")[:250000])
+            for href in parser.links[:30]:
+                page = urljoin(link, href)
+                if (safe_public_url(page) and urlsplit(page).hostname == parsed.hostname
+                        and page not in pages):
+                    pages.append(page)
+                if len(pages) >= 9:
+                    break
+        except Exception as exc:
+            print("Category discovery error:", type(exc).__name__)
+        pages.append(home)
+        # Discover publisher-advertised RSS/Atom feeds on article and category pages.
+        # Common WordPress category feeds are tried only when they validate.
+        feeds = []
+        for page in pages:
+            feeds.extend(discover_feeds_from_page(page))
+            path = urlsplit(page).path.rstrip("/")
+            if path and any(x in path.lower() for x in
+                            ("/category/", "/tag/", "/entertainment", "/celebrity")):
+                feeds.append(page.rstrip("/") + "/feed/")
+        for feed in dict.fromkeys(feeds):
+            if len(registry) >= MAX_SOURCES:
+                break
             if feed not in existing and verify_feed(feed):
                 registry.append({"feed": feed, "site": parsed.netloc,
                                  "seed": keyword, "added_at": datetime.now(timezone.utc).isoformat()})
                 existing.add(feed)
                 added += 1
-                break
-        if len(checked) >= 8 or len(registry) >= MAX_SOURCES:
+        if len(registry) >= MAX_SOURCES:
             break
-    save_json(SOURCES, registry[-MAX_SOURCES:])
+    save_json(SOURCES, registry)
     return added, len(checked)
 
 def run_commands():
