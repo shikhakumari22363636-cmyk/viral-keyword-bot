@@ -911,6 +911,11 @@ def find_article_sections(article_url, html):
         prefix = "/" + parts[0] + "/"
         if parts[0].lower() not in ("2023", "2024", "2025", "2026", "2027", "article", "story", "stories", "wiki", "watch", "video", "videos"):
             add(prefix, 4)
+    # Explicit section navigation often lives outside breadcrumbs.
+    for a in soup.select('nav a[href], a[rel~="section"], a[href*="/category/"]'):
+        label = a.get_text(" ", strip=True).casefold()
+        if label in ("entertainment", "celebrity", "celebrities", "music", "showbiz", "culture", "viral", "latest news", "tv"):
+            add(a.get("href"), 6)
     return [url for url, _ in sorted(candidates.items(), key=lambda x: -x[1])[:12]]
 
 
@@ -921,13 +926,18 @@ def valid_news_section(url, html):
     soup = BeautifulSoup(html, "html.parser")
     host = urlsplit(url).hostname
     links = set()
-    for a in soup.select("article a[href], h2 a[href], h3 a[href], main a[href]"):
+    section_path = urlsplit(url).path.rstrip("/") + "/"
+    for a in soup.select("article a[href], h2 a[href], h3 a[href], main a[href], a[href]"):
         target = urljoin(url, a.get("href", ""))
         p = urlsplit(target)
+        path = p.path.rstrip("/")
+        label = a.get_text(" ", strip=True)
         if (safe_public_url(target) and p.hostname == host
-                and p.path.rstrip("/") != urlsplit(url).path.rstrip("/")
-                and len(a.get_text(" ", strip=True)) >= 12):
-            links.add(p.path)
+                and path != urlsplit(url).path.rstrip("/")
+                and len(label) >= 12 and len(path.split("/")) >= 3
+                and not any(x in path.lower() for x in ("/tag/", "/author/", "/search/", "/login", "/privacy"))
+                and (p.path.startswith(section_path) or a.find_parent(["article", "h2", "h3", "main"]))):
+            links.add(path)
     return len(links) >= 2
 
 
