@@ -75,7 +75,7 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          for file in seen.json latest_batch.json command_state.json; do
+          for file in seen.json latest_batch.json command_state.json keyword_seeds.json discovered_sources.json; do
             if [ -f "$file" ]; then
               git add "$file"
             fi
