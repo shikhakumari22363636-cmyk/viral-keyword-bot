@@ -677,7 +677,8 @@ def fetch_saved_category_pages():
 
 def run_news():
     seen = set(read_json(SEEN, []))
-    results = fetch_saved_feeds()\n    results.extend(fetch_saved_category_pages())
+    results = fetch_saved_feeds()
+    results.extend(fetch_saved_category_pages())
 
     with ThreadPoolExecutor(
         max_workers=2
