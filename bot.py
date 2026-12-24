@@ -14,6 +14,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 from rapidfuzz import fuzz
+from source_scoring import source_score, prioritize_sources
 
 TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "")
 CHAT_ID = os.getenv("TELEGRAM_CHAT_ID", "")
@@ -583,8 +584,8 @@ def fetch_saved_feeds():
         return []
     cutoff = datetime.now(timezone.utc) - timedelta(hours=8)
     output = []
-    for entry in feeds:
-        if not isinstance(entry, dict) or not safe_public_url(entry.get("feed") or ""):
+    for entry in prioritize_sources(feeds):
+        if not safe_public_url(entry.get("feed") or ""):
             continue
         try:
             data = download(entry["feed"])
@@ -626,7 +627,7 @@ def fetch_saved_category_pages():
     import trafilatura
     registry = read_json(SOURCES, [])
     pages = {}
-    for entry in registry if isinstance(registry, list) else []:
+    for entry in prioritize_sources(registry) if isinstance(registry, list) else []:
         if not isinstance(entry, dict) or entry.get("status") != "pending_feed":
             continue
         page = entry.get("category_url")
@@ -965,6 +966,7 @@ def discover_keyword(keyword):
                 added += 1
         if len(registry) >= MAX_SOURCES:
             break
+    registry = prioritize_sources(registry)
     save_json(SOURCES, registry)
     return added, len(checked)
 
@@ -1053,7 +1055,9 @@ def run_commands():
 
 if __name__ == "__main__":
     if "--self-test" in sys.argv:
-        assert callable(fetch_saved_category_pages)\n        assert "CN" in REGIONS and "BR" in REGIONS and "ZA" in REGIONS
+        assert callable(fetch_saved_category_pages)
+        assert source_score({"site":"example.com", "category_url":"https://example.com/news/"})[0] > source_score({"site":"example.com"})[0]
+        assert len(prioritize_sources([{"feed":"https://example.com/rss","status":"verified_feed"},{"feed":"https://example.com/rss","status":"verified_feed"}])) == 1\n        assert "CN" in REGIONS and "BR" in REGIONS and "ZA" in REGIONS
         assert not acceptable("private intimate video leak")
         assert len(SELECTED_KEYWORDS) == 19
         assert "HTTPError" in open(__file__, encoding="utf-8").read()
