@@ -602,7 +602,7 @@ def run_commands():
                 .lower()
             )
 
-            if command == "/twenty":
+            if command in {"/twenty", "/20"}:
                 report()
 
         offset = max(
