@@ -714,6 +714,112 @@ def report():
 
     send(message)
 
+
+# A user-supplied topic is a discovery seed, never proof of virality.
+SOURCES = Path("discovered_sources.json")
+SEEDS = Path("keyword_seeds.json")
+MAX_SEEDS = 200
+MAX_SOURCES = 100
+ALLOWED_FEED_TYPES = ("application/rss+xml", "application/atom+xml", "application/xml", "text/xml")
+
+def safe_public_url(url):
+    from urllib.parse import urlsplit
+    from ipaddress import ip_address
+    u = urlsplit(url)
+    if u.scheme != "https" or not u.hostname or u.username or u.password:
+        return False
+    host = u.hostname.lower()
+    if host in ("localhost",) or host.endswith((".local", ".internal")):
+        return False
+    try:
+        return ip_address(host).is_global
+    except ValueError:
+        return True
+
+def discover_feeds_from_page(url):
+    from html.parser import HTMLParser
+    from urllib.parse import urljoin, urlsplit
+    class FeedLinks(HTMLParser):
+        def __init__(self):
+            super().__init__()
+            self.links = []
+        def handle_starttag(self, tag, attrs):
+            if tag != "link":
+                return
+            a = dict(attrs)
+            if "alternate" in a.get("rel", "").lower().split() and a.get("type", "").lower() in ALLOWED_FEED_TYPES:
+                self.links.append(a.get("href", ""))
+    if not safe_public_url(url):
+        return []
+    try:
+        parser = FeedLinks()
+        parser.feed(download(url).decode("utf-8", errors="replace")[:250000])
+        base_host = urlsplit(url).hostname
+        return [v for v in (urljoin(url, x) for x in parser.links)
+                if safe_public_url(v) and urlsplit(v).hostname == base_host][:5]
+    except Exception as exc:
+        print("Feed discovery error:", type(exc).__name__)
+        return []
+
+def verify_feed(url):
+    if not safe_public_url(url):
+        return False
+    try:
+        root = ET.fromstring(download(url))
+        return root.tag.lower().endswith(("rss", "feed", "rdf")) and (
+            root.find(".//item") is not None or
+            root.find(".//{http://www.w3.org/2005/Atom}entry") is not None
+        )
+    except Exception as exc:
+        print("Feed validation error:", type(exc).__name__)
+        return False
+
+def discover_keyword(keyword):
+    # Bing's public RSS search is best-effort; results are not a reliable trend signal.
+    # Only publisher-owned, validated feeds enter the monitoring registry.
+    from urllib.parse import urlsplit
+    from html import unescape
+    seeds = read_json(SEEDS, [])
+    if not isinstance(seeds, list):
+        seeds = []
+    if keyword.casefold() not in {s.casefold() for s in seeds if isinstance(s, str)}:
+        seeds.append(keyword)
+        save_json(SEEDS, seeds[-MAX_SEEDS:])
+    registry = read_json(SOURCES, [])
+    if not isinstance(registry, list):
+        registry = []
+    try:
+        url = "https://www.bing.com/search?" + urllib.parse.urlencode(
+            {"q": '"' + keyword + '"', "format": "rss"})
+        root = ET.fromstring(download(url))
+        candidates = [unescape((n.findtext("link") or "").strip())
+                      for n in root.findall(".//item")[:12]]
+    except Exception as exc:
+        print("Search unavailable:", type(exc).__name__, str(exc)[:100])
+        candidates = []
+    existing = {entry.get("feed") for entry in registry if isinstance(entry, dict)}
+    added = 0
+    checked = set()
+    for link in candidates:
+        if not safe_public_url(link):
+            continue
+        parsed = urlsplit(link)
+        home = parsed.scheme + "://" + parsed.netloc + "/"
+        if home in checked:
+            continue
+        checked.add(home)
+        for feed in discover_feeds_from_page(link) + discover_feeds_from_page(home):
+            if feed not in existing and verify_feed(feed):
+                registry.append({"feed": feed, "site": parsed.netloc,
+                                 "seed": keyword, "added_at": datetime.now(timezone.utc).isoformat()})
+                existing.add(feed)
+                added += 1
+                break
+        if len(checked) >= 8 or len(registry) >= MAX_SOURCES:
+            break
+    save_json(SOURCES, registry[-MAX_SOURCES:])
+    return added, len(checked)
+
 def run_commands():
     state = read_json(
         STATE, {"offset": 0}
@@ -769,6 +875,13 @@ def run_commands():
 
             if command in {"/twenty", "/20"}:
                 report()
+            elif not command.startswith("/"):
+                keyword = (message.get("text") or "").strip()
+                if 2 <= len(keyword) <= 100 and len(keyword.splitlines()) == 1:
+                    added, checked = discover_keyword(keyword)
+                    send(f"Saved: {keyword}. Checked {checked} candidate sites; added {added} verified RSS feeds.")
+                else:
+                    send("Send one name or keyword (2–100 characters).")
 
         offset = max(
             offset, next_offset
@@ -786,7 +899,7 @@ if __name__ == "__main__":
         assert "CN" in REGIONS and "BR" in REGIONS and "ZA" in REGIONS
         assert not acceptable("private intimate video leak")
         assert len(SELECTED_KEYWORDS) == 19
-        assert "HTTPError" in open(__file__, encoding="utf-8").read()
+        assert "HTTPError" in open(__file__, encoding="utf-8").read()\n        assert safe_public_url("https://example.com/news")\n        assert not safe_public_url("http://127.0.0.1/")
         assert adult_relevant("OnlyFans creator controversy")
         assert adult_relevant("Adult creator trending news")
         assert not adult_relevant("Football viral video scandal")
