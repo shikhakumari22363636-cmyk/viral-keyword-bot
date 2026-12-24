@@ -1,57 +1,18 @@
 [
   {
-    "feed": "https://wikibiography.in/feed/",
-    "site": "wikibiography.in",
-    "seed": "Kayla Nicole",
-    "added_at": "2026-12-24T14:47:11.857883+00:00"
-  },
-  {
-    "feed": "https://www.tmz.com/rss.xml",
-    "site": "www.tmz.com",
-    "seed": "Kayla Nicole",
-    "added_at": "2026-12-24T14:47:13.742048+00:00"
-  },
-  {
-    "feed": "https://en.wikipedia.org/w/index.php?title=Special:RecentChanges&feed=atom",
-    "site": "en.wikipedia.org",
-    "seed": "MONIKA KABIR VIRAL VIDEO MONICA",
-    "added_at": "2026-12-24T15:52:55.329510+00:00"
-  },
-  {
-    "feed": "https://en.wikipedia.org/w/api.php?action=featuredfeed&feed=potd&feedformat=atom",
-    "site": "en.wikipedia.org",
-    "seed": "MONIKA KABIR VIRAL VIDEO MONICA",
-    "added_at": "2026-12-24T15:52:55.424305+00:00"
-  },
-  {
-    "feed": "https://en.wikipedia.org/w/api.php?action=featuredfeed&feed=featured&feedformat=atom",
-    "site": "en.wikipedia.org",
-    "seed": "MONIKA KABIR VIRAL VIDEO MONICA",
-    "added_at": "2026-12-24T15:52:55.519213+00:00"
-  },
-  {
-    "feed": "https://en.wikipedia.org/w/api.php?action=featuredfeed&feed=onthisday&feedformat=atom",
-    "site": "en.wikipedia.org",
-    "seed": "MONIKA KABIR VIRAL VIDEO MONICA",
-    "added_at": "2026-12-24T15:52:55.618217+00:00"
-  },
-  {
-    "site": "monica.im",
-    "article": "https://monica.im/",
-    "category_url": "https://monica.im/en/tools#aiModels",
+    "site": "www.bbc.com",
+    "article": "https://www.bbc.com/video",
+    "category_url": "https://www.bbc.com/news/us-canada",
     "feed": null,
     "status": "pending_feed",
-    "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T15:59:59.243560+00:00"
-  },
-  {
-    "site": "en.m.wikipedia.org",
-    "article": "https://en.m.wikipedia.org/wiki/Monica_(singer)",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:04.228415+00:00"
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:35.134738+00:00",
+    "source_score": 70,
+    "score_reasons": [
+      "category URL",
+      "recognizable section",
+      "article URL"
+    ]
   },
   {
     "feed": "https://en.m.wikipedia.org/w/index.php?title=Special:RecentChanges&feed=atom",
@@ -60,7 +21,12 @@
     "category_url": "",
     "status": "verified_feed",
     "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:04.551361+00:00"
+    "added_at": "2026-12-24T16:00:04.551361+00:00",
+    "source_score": 65,
+    "score_reasons": [
+      "verified feed",
+      "article URL"
+    ]
   },
   {
     "feed": "https://en.m.wikipedia.org/w/api.php?action=featuredfeed&feed=potd&feedformat=atom",
@@ -69,7 +35,12 @@
     "category_url": "",
     "status": "verified_feed",
     "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:04.607261+00:00"
+    "added_at": "2026-12-24T16:00:04.607261+00:00",
+    "source_score": 65,
+    "score_reasons": [
+      "verified feed",
+      "article URL"
+    ]
   },
   {
     "feed": "https://en.m.wikipedia.org/w/api.php?action=featuredfeed&feed=featured&feedformat=atom",
@@ -78,7 +49,12 @@
     "category_url": "",
     "status": "verified_feed",
     "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:04.660053+00:00"
+    "added_at": "2026-12-24T16:00:04.660053+00:00",
+    "source_score": 65,
+    "score_reasons": [
+      "verified feed",
+      "article URL"
+    ]
   },
   {
     "feed": "https://en.m.wikipedia.org/w/api.php?action=featuredfeed&feed=onthisday&feedformat=atom",
@@ -87,70 +63,12 @@
     "category_url": "",
     "status": "verified_feed",
     "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:04.713244+00:00"
-  },
-  {
-    "site": "monica.im",
-    "article": "https://monica.im/login",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:04.836469+00:00"
-  },
-  {
-    "site": "www.monicavinader.com",
-    "article": "https://www.monicavinader.com/",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:06.232911+00:00"
-  },
-  {
-    "site": "en.m.wikipedia.org",
-    "article": "https://en.m.wikipedia.org/wiki/Monica_(Monica_and_Friends)",
-    "category_url": "https://en.m.wikipedia.org/wiki/Help:Category",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:06.510935+00:00"
-  },
-  {
-    "site": "www.youtube.com",
-    "article": "https://www.youtube.com/playlist",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:08.855544+00:00"
-  },
-  {
-    "site": "monicaandandy.com",
-    "article": "https://monicaandandy.com/",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:09.688127+00:00"
-  },
-  {
-    "site": "www.instagram.com",
-    "article": "https://www.instagram.com/monicadenise/",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:10.709385+00:00"
-  },
-  {
-    "site": "www.monicahq.com",
-    "article": "https://www.monicahq.com/",
-    "category_url": "",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:11.555733+00:00"
+    "added_at": "2026-12-24T16:00:04.713244+00:00",
+    "source_score": 65,
+    "score_reasons": [
+      "verified feed",
+      "article URL"
+    ]
   },
   {
     "feed": "https://www.monicahq.com/en/blog/feed.xml",
@@ -159,7 +77,147 @@
     "category_url": "",
     "status": "verified_feed",
     "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:12.114628+00:00"
+    "added_at": "2026-12-24T16:00:12.114628+00:00",
+    "source_score": 65,
+    "score_reasons": [
+      "verified feed",
+      "article URL"
+    ]
+  },
+  {
+    "site": "monica.im",
+    "article": "https://monica.im/",
+    "category_url": "https://monica.im/en/tools#aiModels",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "monica kabir viral video",
+    "added_at": "2026-12-24T15:59:59.243560+00:00",
+    "source_score": 55,
+    "score_reasons": [
+      "category URL",
+      "article URL"
+    ]
+  },
+  {
+    "site": "en.m.wikipedia.org",
+    "article": "https://en.m.wikipedia.org/wiki/Monica_(Monica_and_Friends)",
+    "category_url": "https://en.m.wikipedia.org/wiki/Help:Category",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "monica kabir viral video",
+    "added_at": "2026-12-24T16:00:06.510935+00:00",
+    "source_score": 55,
+    "score_reasons": [
+      "category URL",
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.bing.com",
+    "article": "https://www.bing.com/videos",
+    "category_url": "https://www.bing.com/news/search?q=&FORM=HDRSC6",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:20.877510+00:00",
+    "source_score": 55,
+    "score_reasons": [
+      "category URL",
+      "recognizable section",
+      "article URL",
+      "weak section URL"
+    ]
+  },
+  {
+    "site": "en.m.wikipedia.org",
+    "article": "https://en.m.wikipedia.org/wiki/Monica_(singer)",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "monica kabir viral video",
+    "added_at": "2026-12-24T16:00:04.228415+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "monica.im",
+    "article": "https://monica.im/login",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "monica kabir viral video",
+    "added_at": "2026-12-24T16:00:04.836469+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.monicavinader.com",
+    "article": "https://www.monicavinader.com/",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "monica kabir viral video",
+    "added_at": "2026-12-24T16:00:06.232911+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.youtube.com",
+    "article": "https://www.youtube.com/playlist",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "monica kabir viral video",
+    "added_at": "2026-12-24T16:00:08.855544+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "monicaandandy.com",
+    "article": "https://monicaandandy.com/",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "monica kabir viral video",
+    "added_at": "2026-12-24T16:00:09.688127+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.instagram.com",
+    "article": "https://www.instagram.com/monicadenise/",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "monica kabir viral video",
+    "added_at": "2026-12-24T16:00:10.709385+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.monicahq.com",
+    "article": "https://www.monicahq.com/",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "monica kabir viral video",
+    "added_at": "2026-12-24T16:00:11.555733+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
   },
   {
     "site": "platform.monica.im",
@@ -168,16 +226,11 @@
     "feed": null,
     "status": "pending_feed",
     "seed": "monica kabir viral video",
-    "added_at": "2026-12-24T16:00:13.135641+00:00"
-  },
-  {
-    "site": "en.m.wikipedia.org",
-    "article": "https://en.m.wikipedia.org/wiki/Kayla_(name)",
-    "category_url": "https://en.m.wikipedia.org/wiki/Help:Category",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:18.488856+00:00"
+    "added_at": "2026-12-24T16:00:13.135641+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
   },
   {
     "site": "momlovesbest.com",
@@ -186,7 +239,11 @@
     "feed": null,
     "status": "pending_feed",
     "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:19.540660+00:00"
+    "added_at": "2026-12-24T16:19:19.540660+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
   },
   {
     "site": "www.youtube.com",
@@ -195,7 +252,11 @@
     "feed": null,
     "status": "pending_feed",
     "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:19.913768+00:00"
+    "added_at": "2026-12-24T16:19:19.913768+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
   },
   {
     "site": "nameberry.com",
@@ -204,7 +265,11 @@
     "feed": null,
     "status": "pending_feed",
     "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:20.410630+00:00"
+    "added_at": "2026-12-24T16:19:20.410630+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
   },
   {
     "site": "www.momjunction.com",
@@ -213,7 +278,11 @@
     "feed": null,
     "status": "pending_feed",
     "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:21.091201+00:00"
+    "added_at": "2026-12-24T16:19:21.091201+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
   },
   {
     "site": "www.tiktok.com",
@@ -222,7 +291,11 @@
     "feed": null,
     "status": "pending_feed",
     "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:21.488299+00:00"
+    "added_at": "2026-12-24T16:19:21.488299+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
   },
   {
     "site": "m.youtube.com",
@@ -231,16 +304,11 @@
     "feed": null,
     "status": "pending_feed",
     "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:23.306693+00:00"
-  },
-  {
-    "site": "en.m.wikipedia.org",
-    "article": "https://en.m.wikipedia.org/wiki/Kayla_Wallace",
-    "category_url": "https://en.m.wikipedia.org/wiki/Help:Category",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:24.192963+00:00"
+    "added_at": "2026-12-24T16:19:23.306693+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
   },
   {
     "site": "www.tiktok.com",
@@ -249,7 +317,11 @@
     "feed": null,
     "status": "pending_feed",
     "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:27.170172+00:00"
+    "added_at": "2026-12-24T16:19:27.170172+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
   },
   {
     "site": "www.babycenter.com",
@@ -258,6 +330,162 @@
     "feed": null,
     "status": "pending_feed",
     "seed": "kayla nicole jones viral video",
-    "added_at": "2026-12-24T16:19:28.628455+00:00"
+    "added_at": "2026-12-24T16:19:28.628455+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.youtube.com",
+    "article": "https://www.youtube.com/@YouTube/video",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:19.068868+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.youtube.com",
+    "article": "https://www.youtube.com/Video",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:20.200466+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "vimeo.com",
+    "article": "https://vimeo.com/watch",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:21.582745+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.google.com",
+    "article": "https://www.google.com/videohp",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:22.057974+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.primevideo.com",
+    "article": "https://www.primevideo.com/storefront/home/home",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:25.617851+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.primevideo.com",
+    "article": "https://www.primevideo.com/collection/IncludedwithPrime",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:30.881018+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "vimeo.com",
+    "article": "https://vimeo.com/",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:32.679859+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.tiktok.com",
+    "article": "https://www.tiktok.com/en/",
+    "category_url": "",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "video filtrado de yurley corona",
+    "added_at": "2026-12-24T16:36:33.740802+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "feed": "https://wikibiography.in/feed/",
+    "site": "wikibiography.in",
+    "seed": "Kayla Nicole",
+    "added_at": "2026-12-24T14:47:11.857883+00:00",
+    "source_score": 25,
+    "score_reasons": []
+  },
+  {
+    "feed": "https://www.tmz.com/rss.xml",
+    "site": "www.tmz.com",
+    "seed": "Kayla Nicole",
+    "added_at": "2026-12-24T14:47:13.742048+00:00",
+    "source_score": 25,
+    "score_reasons": []
+  },
+  {
+    "feed": "https://en.wikipedia.org/w/index.php?title=Special:RecentChanges&feed=atom",
+    "site": "en.wikipedia.org",
+    "seed": "MONIKA KABIR VIRAL VIDEO MONICA",
+    "added_at": "2026-12-24T15:52:55.329510+00:00",
+    "source_score": 25,
+    "score_reasons": []
+  },
+  {
+    "feed": "https://en.wikipedia.org/w/api.php?action=featuredfeed&feed=potd&feedformat=atom",
+    "site": "en.wikipedia.org",
+    "seed": "MONIKA KABIR VIRAL VIDEO MONICA",
+    "added_at": "2026-12-24T15:52:55.424305+00:00",
+    "source_score": 25,
+    "score_reasons": []
+  },
+  {
+    "feed": "https://en.wikipedia.org/w/api.php?action=featuredfeed&feed=featured&feedformat=atom",
+    "site": "en.wikipedia.org",
+    "seed": "MONIKA KABIR VIRAL VIDEO MONICA",
+    "added_at": "2026-12-24T15:52:55.519213+00:00",
+    "source_score": 25,
+    "score_reasons": []
+  },
+  {
+    "feed": "https://en.wikipedia.org/w/api.php?action=featuredfeed&feed=onthisday&feedformat=atom",
+    "site": "en.wikipedia.org",
+    "seed": "MONIKA KABIR VIRAL VIDEO MONICA",
+    "added_at": "2026-12-24T15:52:55.618217+00:00",
+    "source_score": 25,
+    "score_reasons": []
   }
 ]
