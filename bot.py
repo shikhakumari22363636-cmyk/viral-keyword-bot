@@ -618,9 +618,65 @@ def fetch_saved_feeds():
             print("Saved feed error:", entry.get("site", ""), type(exc).__name__)
     return output
 
+
+def fetch_saved_category_pages():
+    """Monitor saved RSS-less category pages; only accept dated recent articles."""
+    from bs4 import BeautifulSoup
+    from urllib.parse import urljoin, urlsplit
+    import trafilatura
+    registry = read_json(SOURCES, [])
+    pages = {}
+    for entry in registry if isinstance(registry, list) else []:
+        if not isinstance(entry, dict) or entry.get("status") != "pending_feed":
+            continue
+        page = entry.get("category_url")
+        if page and safe_public_url(page):
+            pages[page] = entry.get("site", "Saved category")
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=8)
+    def scan(pair):
+        page, site = pair
+        found = []
+        try:
+            soup = BeautifulSoup(download(page)[:350000], "html.parser")
+            links = []
+            for a in soup.select("article a[href], h2 a[href], h3 a[href], main a[href]"):
+                target = urljoin(page, a.get("href", ""))
+                if (safe_public_url(target) and urlsplit(target).hostname == urlsplit(page).hostname
+                        and target != page and target not in links):
+                    links.append(target)
+                if len(links) >= 15:
+                    break
+            for target in links:
+                try:
+                    html = download(target)[:400000].decode("utf-8", "replace")
+                    metadata = trafilatura.extract_metadata(html, default_url=target)
+                    if not metadata or not metadata.title or not metadata.date:
+                        continue
+                    date = datetime.fromisoformat(str(metadata.date).replace("Z", "+00:00"))
+                    if date.tzinfo is None:
+                        date = date.replace(tzinfo=timezone.utc)
+                    date = date.astimezone(timezone.utc)
+                    if not cutoff <= date <= datetime.now(timezone.utc) + timedelta(minutes=15):
+                        continue
+                    if acceptable(metadata.title):
+                        found.append({"code": "GLOBAL", "keyword": metadata.title,
+                                      "short_keyword": short_topic(metadata.title),
+                                      "source": site, "link": target, "published": date.isoformat()})
+                except Exception as exc:
+                    print("Category article error:", type(exc).__name__)
+        except Exception as exc:
+            print("Category page error:", page, type(exc).__name__)
+        return found
+    output = []
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        for result in pool.map(scan, list(pages.items())[:100]):
+            output.extend(result)
+    print("Saved category pages checked:", min(len(pages), 100))
+    return output
+
 def run_news():
     seen = set(read_json(SEEN, []))
-    results = fetch_saved_feeds()
+    results = fetch_saved_feeds()\n    results.extend(fetch_saved_category_pages())
 
     with ThreadPoolExecutor(
         max_workers=2
@@ -997,7 +1053,7 @@ def run_commands():
 
 if __name__ == "__main__":
     if "--self-test" in sys.argv:
-        assert "CN" in REGIONS and "BR" in REGIONS and "ZA" in REGIONS
+        assert callable(fetch_saved_category_pages)\n        assert "CN" in REGIONS and "BR" in REGIONS and "ZA" in REGIONS
         assert not acceptable("private intimate video leak")
         assert len(SELECTED_KEYWORDS) == 19
         assert "HTTPError" in open(__file__, encoding="utf-8").read()
