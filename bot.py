@@ -1008,19 +1008,46 @@ def discover_keyword(keyword):
             queries.append(" ".join(unique_terms[:2]) + " news")
     candidates = []
     seen_results = set()
+    # Google News RSS is the primary, no-key news search provider.
+    # Bing RSS remains a fallback when Google yields no usable publisher URLs.
+    from urllib.request import Request, urlopen
+    def publisher_link(link):
+        if not safe_public_url(link):
+            return ""
+        host = (urlsplit(link).hostname or "").lower()
+        if host in ("news.google.com", "www.google.com", "google.com"):
+            try:
+                req = Request(link, headers={"User-Agent": "Mozilla/5.0"})
+                with urlopen(req, timeout=12) as response:
+                    resolved = response.geturl()
+                if safe_public_url(resolved) and "google.com" not in (urlsplit(resolved).hostname or ""):
+                    return resolved
+            except Exception as exc:
+                print("Google publisher URL resolution failed:", type(exc).__name__)
+            return ""
+        return link
     for query in dict.fromkeys(queries):
-        try:
-            url = "https://www.bing.com/search?" + urllib.parse.urlencode(
-                {"q": query, "format": "rss", "count": "50"})
-            root = ET.fromstring(download(url))
-            for item in root.findall(".//item")[:50]:
-                link = unescape((item.findtext("link") or "").strip())
-                title = unescape((item.findtext("title") or "").strip())
-                if link and link not in seen_results:
-                    seen_results.add(link)
-                    candidates.append((link, title))
-        except Exception as exc:
-            print("Search unavailable:", type(exc).__name__, str(exc)[:100])
+        for provider in ("google", "bing"):
+            try:
+                if provider == "google":
+                    url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
+                        {"q": query, "hl": "en", "gl": "US", "ceid": "US:en"})
+                else:
+                    url = "https://www.bing.com/search?" + urllib.parse.urlencode(
+                        {"q": query, "format": "rss", "count": "50"})
+                root = ET.fromstring(download(url))
+                accepted_before = len(candidates)
+                for item in root.findall(".//item")[:50]:
+                    raw_link = unescape((item.findtext("link") or "").strip())
+                    title = unescape((item.findtext("title") or "").strip())
+                    link = publisher_link(raw_link)
+                    if link and link not in seen_results and publisher_candidate(link, keyword, title):
+                        seen_results.add(link)
+                        candidates.append((link, title))
+                if len(candidates) > accepted_before:
+                    break
+            except Exception as exc:
+                print(provider, "search unavailable:", type(exc).__name__, str(exc)[:100])
 
     added = 0
     checked = set()
