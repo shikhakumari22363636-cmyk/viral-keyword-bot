@@ -972,7 +972,12 @@ def publisher_candidate(url, keyword="", title=""):
         haystack = (unescape(title) + " " + urllib.parse.unquote(parsed.path)).casefold()
         # A named keyword must actually occur in the result, not just a
         # generic "viral video" search result.
-        if not any(t in haystack for t in tokens):
+        # A search hit must mention the named subject, not merely a generic
+        # word such as video; tolerate one noisy modifier in long queries.
+        unique_tokens = list(dict.fromkeys(tokens))
+        hits = sum(bool(re.search(r"(?<!\\w)" + re.escape(t) + r"(?!\\w)", haystack)) for t in unique_tokens)
+        required = 2 if len(unique_tokens) >= 2 else 1
+        if hits < required:
             return False
     return True
 
@@ -994,8 +999,13 @@ def discover_keyword(keyword):
     queries = [keyword]
     name_terms = [t for t in re.findall(r"[^\W_]+", keyword, re.UNICODE)
                   if t.casefold() not in DISCOVERY_GENERIC_WORDS]
-    if name_terms and len(name_terms) < len(keyword.split()):
-        queries.append(" ".join(name_terms) + " news")
+    # Deduplicate repeated names and search the core subject separately from
+    # noisy modifiers or misspellings (e.g. repeated names in video queries).
+    unique_terms = list(dict.fromkeys(name_terms))
+    if unique_terms:
+        queries.append(" ".join(unique_terms) + " news")
+        if len(unique_terms) >= 2:
+            queries.append(" ".join(unique_terms[:2]) + " news")
     candidates = []
     seen_results = set()
     for query in dict.fromkeys(queries):
