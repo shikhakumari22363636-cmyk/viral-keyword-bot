@@ -28,7 +28,7 @@ REGIONS = {
     "CA": "en", "AU": "en", "NZ": "en",
     "BD": "bn", "PK": "en", "NP": "hi",
     "LK": "en", "ID": "id", "MY": "en",
-    "SG": "en", "PH": "en", "TH": "th",
+    "SG": "en", "PH": "tl", "TH": "th",
     "VN": "vi", "JP": "ja", "KR": "ko",
     "TW": "en", "HK": "en",
     "BR": "pt", "MX": "es", "AR": "es",
@@ -41,7 +41,18 @@ REGIONS = {
     "TR": "tr", "GR": "en", "UA": "en",
     "RO": "en", "IE": "en", "IL": "en",
     "SA": "ar", "AE": "ar", "EG": "ar",
-    "ZA": "en", "NG": "en", "KE": "en"
+    "ZA": "en", "NG": "en", "KE": "en",
+    "CN": "zh", "KH": "en", "MM": "en", "LA": "en",
+    "MN": "en", "RU": "en", "KZ": "en", "UZ": "en",
+    "GH": "en", "UG": "en", "TZ": "en", "ET": "en",
+    "MA": "ar", "DZ": "ar", "TN": "ar", "QA": "ar",
+    "KW": "ar", "OM": "ar", "BH": "ar", "JO": "ar",
+    "LB": "ar", "IQ": "ar", "CY": "en", "CZ": "en",
+    "HU": "en", "RS": "en", "HR": "en", "BG": "en",
+    "SK": "en", "SI": "en", "LT": "en", "LV": "en",
+    "EE": "en", "IS": "en", "LU": "en", "MT": "en",
+    "UY": "es", "PY": "es", "BO": "es", "EC": "es",
+    "VE": "es", "CR": "es", "PA": "es", "DO": "es"
 }
 
 TERMS = {
@@ -104,7 +115,9 @@ TERMS = {
     "vi": [
         "video bị rò rỉ", "lộ clip",
         "bê bối", "video lan truyền"
-    ]
+    ],
+    "zh": ["视频泄露", "视频疯传", "丑闻", "热视频"],
+    "tl": ["viral video", "iskandalo", "kumalat na video"]
 }
 
 ADULT_TERMS = {
@@ -313,6 +326,72 @@ def short_topic(title):
         (meaningful or words)[:5]
     ).strip()
 
+
+# Country-specific publisher discovery via Google News RSS site searches.
+# These are public news search results, not claims of social-media virality.
+LOCAL_PUBLISHERS = {
+    "IN": ["hindustantimes.com", "indiatoday.in", "aajtak.in"],
+    "BD": ["prothomalo.com", "bdnews24.com", "thedailystar.net"],
+    "PK": ["dawn.com", "geo.tv", "arynews.tv"],
+    "ID": ["detik.com", "kompas.com", "tribunnews.com"],
+    "PH": ["inquirer.net", "gmanetwork.com", "abs-cbn.com"],
+    "VN": ["vnexpress.net", "tuoitre.vn", "thanhnien.vn"],
+    "CN": ["thepaper.cn", "163.com", "sina.com.cn"],
+    "TH": ["bangkokpost.com", "thairath.co.th"],
+    "MY": ["thestar.com.my", "malaysiakini.com"],
+    "JP": ["mainichi.jp", "asahi.com"],
+    "KR": ["koreatimes.co.kr", "yna.co.kr"],
+    "US": ["apnews.com", "nbcnews.com"],
+    "GB": ["bbc.com", "theguardian.com"],
+    "BR": ["g1.globo.com", "uol.com.br"],
+    "MX": ["milenio.com", "eluniversal.com.mx"],
+    "NG": ["punchng.com", "vanguardngr.com"]
+}
+
+def parse_news_items(xml_bytes, code, source, cutoff):
+    output = []
+    root = ET.fromstring(xml_bytes)
+    for node in root.findall(".//item")[:30]:
+        title = (node.findtext("title") or "").strip()
+        if not title or not acceptable(title):
+            continue
+        try:
+            published = parsedate_to_datetime(
+                node.findtext("pubDate") or ""
+            ).astimezone(timezone.utc)
+        except (ValueError, TypeError, OverflowError):
+            continue
+        if published < cutoff or published > datetime.now(timezone.utc) + timedelta(minutes=15):
+            continue
+        output.append({
+            "code": code,
+            "keyword": title,
+            "short_keyword": short_topic(title),
+            "source": source,
+            "link": (node.findtext("link") or "").strip(),
+            "published": published.isoformat()
+        })
+    return output
+
+def fetch_local_publishers(code, lang):
+    # One combined search per country reduces request volume.
+    sites = LOCAL_PUBLISHERS.get(code, [])
+    if not sites:
+        return []
+    terms = TERMS.get(lang, TERMS["en"])
+    # Restrict to the user's existing video/scandal topics.
+    topic_query = " OR ".join('"' + t + '"' for t in terms[:5])
+    site_query = " OR ".join("site:" + site for site in sites)
+    query = "(" + topic_query + ") (" + site_query + ") when:2d"
+    params = {"q": query, "hl": lang, "gl": code, "ceid": code + ":en"}
+    url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(params)
+    try:
+        cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
+        return parse_news_items(download(url), code, "Local news", cutoff)
+    except Exception as exc:
+        print("Local source error:", code, exc)
+        return []
+
 def fetch_region(code, lang):
     terms = (
         TERMS.get(lang, TERMS["en"])
@@ -441,6 +520,10 @@ def run_news():
                 fetch_region, code, lang
             )
             for code, lang in REGIONS.items()
+        ] + [
+            pool.submit(fetch_local_publishers, code, lang)
+            for code, lang in REGIONS.items()
+            if code in LOCAL_PUBLISHERS
         ]
 
         for job in as_completed(jobs):
@@ -505,9 +588,7 @@ def run_news():
 def rank(items):
     items = sorted(
         items,
-        key=lambda item: item.get(
-            "published", ""
-        ),
+        key=lambda item: item.get("published", ""),
         reverse=True
     )
 
