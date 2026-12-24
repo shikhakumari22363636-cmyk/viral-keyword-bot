@@ -915,6 +915,8 @@ def discover_keyword(keyword):
         registry = []
     existing = {e.get("feed") for e in registry if isinstance(e, dict) and e.get("feed")}
     known_pages = {e.get("article") for e in registry if isinstance(e, dict) and e.get("article")}
+    before_sites = {e.get("site") for e in registry if isinstance(e, dict) and e.get("site")}
+    before_sections = {e.get("category_url") for e in registry if isinstance(e, dict) and e.get("category_url")}
     try:
         url = "https://www.bing.com/search?" + urllib.parse.urlencode(
             {"q": '"' + keyword + '"', "format": "rss", "count": "50"})
@@ -966,6 +968,14 @@ def discover_keyword(keyword):
                              "seed": keyword,
                              "added_at": datetime.now(timezone.utc).isoformat()})
             known_pages.add(article_key)
+        # Repair previously saved article entries that lacked a section.
+        if category:
+            for entry in registry:
+                if (isinstance(entry, dict) and entry.get("article") == article_key
+                        and not entry.get("category_url")):
+                    entry["category_url"] = category
+                    if entry.get("status") in ("pending_category", "pending_feed"):
+                        entry["status"] = "pending_feed"
         # Discover publisher-advertised RSS/Atom feeds on article and category pages.
         # Common WordPress category feeds are tried only when they validate.
         feeds = []
@@ -989,7 +999,15 @@ def discover_keyword(keyword):
             break
     registry = prioritize_sources(registry)
     save_json(SOURCES, registry)
-    return added, len(checked)
+    sites = {e.get("site") for e in registry if isinstance(e, dict) and e.get("site")}
+    sections = {e.get("category_url") for e in registry if isinstance(e, dict) and e.get("category_url")}
+    return {"feeds_added": added, "checked": len(checked),
+            "new_sites": len(sites - before_sites),
+            "new_sections": len(sections - before_sections),
+            "total_sites": len(sites), "total_sections": len(sections),
+            "unresolved": sum(1 for e in registry if isinstance(e, dict)
+                              and e.get("seed") == keyword and not e.get("category_url")
+                              and not e.get("feed"))}
 
 def run_commands():
     state = read_json(STATE, {"offset": 0, "recent_keywords": {}})
@@ -1057,19 +1075,14 @@ def run_commands():
                 if 2 <= len(keyword) <= 100 and len(keyword.splitlines()) == 1:
                     key = normalize(keyword)
                     if key not in recent:
-                        added, checked = discover_keyword(keyword)
-                        # Record the keyword even when a Telegram retry duplicates an update.
+                        stats = discover_keyword(keyword)
                         recent[key] = time.time()
-                        registry = read_json(SOURCES, [])
-                        matching = [e for e in registry if isinstance(e, dict)
-                                    and e.get("seed") == keyword]
-                        sections = len({e.get("category_url") for e in matching
-                                        if e.get("category_url")})
-                        saved_sites = len({e.get("site") for e in matching if e.get("site")})
-                        send(f"Saved: {keyword}. Checked {checked} articles; "
-                             f"saved {saved_sites} sites, {sections} category pages; "
-                             f"added {added} new verified RSS feeds. "
-                             "Zero feeds does not mean zero saved sites.")
+                        send(f"Checked {stats['checked']} articles for: {keyword}. "
+                             f"New sites: {stats['new_sites']}; new sections: "
+                             f"{stats['new_sections']}; new RSS: {stats['feeds_added']}. "
+                             f"Total saved sites: {stats['total_sites']}; "
+                             f"total saved sections: {stats['total_sections']}. "
+                             f"Keyword entries without section/feed: {stats['unresolved']}.")
                     else:
                         print("Skipping repeated keyword within 15 minutes:", keyword)
                 else:
