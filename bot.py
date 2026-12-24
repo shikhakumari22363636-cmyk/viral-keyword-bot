@@ -575,9 +575,52 @@ def distinct_items(items):
 
     return selected
 
+
+def fetch_saved_feeds():
+    # Validated feeds are checked once per news cycle, not once per country.
+    feeds = read_json(SOURCES, [])
+    if not isinstance(feeds, list):
+        return []
+    cutoff = datetime.now(timezone.utc) - timedelta(hours=24)
+    output = []
+    for entry in feeds[:MAX_SOURCES]:
+        if not isinstance(entry, dict) or not safe_public_url(entry.get("feed", "")):
+            continue
+        try:
+            data = download(entry["feed"])
+            root = ET.fromstring(data)
+            nodes = root.findall(".//item")
+            if not nodes:
+                nodes = root.findall(".//{http://www.w3.org/2005/Atom}entry")
+            for node in nodes[:30]:
+                title = (node.findtext("title") or node.findtext("{http://www.w3.org/2005/Atom}title") or "").strip()
+                if not adult_relevant(title):
+                    continue
+                date = (node.findtext("pubDate") or node.findtext("{http://www.w3.org/2005/Atom}published")
+                        or node.findtext("{http://www.w3.org/2005/Atom}updated") or "")
+                try:
+                    published = parsedate_to_datetime(date).astimezone(timezone.utc)
+                except (ValueError, TypeError, OverflowError):
+                    try:
+                        published = datetime.fromisoformat(date.replace("Z", "+00:00")).astimezone(timezone.utc)
+                    except (ValueError, TypeError):
+                        continue
+                if not cutoff <= published <= datetime.now(timezone.utc) + timedelta(minutes=15):
+                    continue
+                link = (node.findtext("link") or "").strip()
+                if not link:
+                    link_node = node.find("{http://www.w3.org/2005/Atom}link")
+                    link = link_node.get("href", "") if link_node is not None else ""
+                output.append({"code": "GLOBAL", "keyword": title, "short_keyword": short_topic(title),
+                               "source": entry.get("site", "Saved feed"), "link": link,
+                               "published": published.isoformat()})
+        except Exception as exc:
+            print("Saved feed error:", entry.get("site", ""), type(exc).__name__)
+    return output
+
 def run_news():
     seen = set(read_json(SEEN, []))
-    results = []
+    results = fetch_saved_feeds()
 
     with ThreadPoolExecutor(
         max_workers=2
