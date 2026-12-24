@@ -628,9 +628,9 @@ def fetch_saved_category_pages():
     registry = read_json(SOURCES, [])
     pages = {}
     for entry in prioritize_sources(registry) if isinstance(registry, list) else []:
-        if not isinstance(entry, dict) or entry.get("status") != "pending_feed":
+        if not isinstance(entry, dict) or entry.get("status") not in ("pending_feed", "pending_site", "pending_category"):
             continue
-        page = entry.get("category_url")
+        page = entry.get("category_url") or entry.get("site_url")
         if page and safe_public_url(page):
             pages[page] = entry.get("site", "Saved category")
     cutoff = datetime.now(timezone.utc) - timedelta(hours=8)
@@ -963,8 +963,8 @@ def discover_keyword(keyword):
         # Feed discovery can be retried later; a missing feed must not erase the site.
         if article_key not in known_pages and len(registry) < MAX_SOURCES:
             registry.append({"site": parsed.netloc, "article": article_key,
-                             "category_url": category, "feed": None,
-                             "status": "pending_feed" if category else "pending_category",
+                             "category_url": category, "site_url": home, "feed": None,
+                             "status": "pending_feed" if category else "pending_site",
                              "seed": keyword,
                              "added_at": datetime.now(timezone.utc).isoformat()})
             known_pages.add(article_key)
@@ -974,8 +974,16 @@ def discover_keyword(keyword):
                 if (isinstance(entry, dict) and entry.get("article") == article_key
                         and not entry.get("category_url")):
                     entry["category_url"] = category
-                    if entry.get("status") in ("pending_category", "pending_feed"):
+                    if entry.get("status") in ("pending_category", "pending_site", "pending_feed"):
                         entry["status"] = "pending_feed"
+        # Upgrade older records: retain the publisher URL as a direct-monitoring
+        # fallback when no usable section was found.
+        for entry in registry:
+            if isinstance(entry, dict) and entry.get("article") == article_key:
+                entry.setdefault("site_url", home)
+                if not entry.get("category_url") and entry.get("status") in (
+                        "pending_category", "pending_feed"):
+                    entry["status"] = "pending_site"
         # Discover publisher-advertised RSS/Atom feeds on article and category pages.
         # Common WordPress category feeds are tried only when they validate.
         feeds = []
@@ -997,6 +1005,17 @@ def discover_keyword(keyword):
                 added += 1
         if len(registry) >= MAX_SOURCES:
             break
+    # Backfill old RSS-less sources so they remain monitored without new keywords.
+    for entry in registry:
+        if not isinstance(entry, dict) or entry.get("feed"):
+            continue
+        if not entry.get("site_url") and entry.get("article"):
+            from urllib.parse import urlsplit
+            parsed_old = urlsplit(entry["article"])
+            if parsed_old.scheme in ("https", "http") and parsed_old.netloc:
+                entry["site_url"] = parsed_old.scheme + "://" + parsed_old.netloc + "/"
+        if not entry.get("category_url") and entry.get("site_url"):
+            entry["status"] = "pending_site"
     registry = prioritize_sources(registry)
     save_json(SOURCES, registry)
     sites = {e.get("site") for e in registry if isinstance(e, dict) and e.get("site")}
