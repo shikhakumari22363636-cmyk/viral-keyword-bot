@@ -126,6 +126,29 @@ TERMS = {
     "tl": ["viral video", "iskandalo", "kumalat na video"]
 }
 
+# Approved topic vocabulary (19 categories). Broad terms require adult-industry context.
+SELECTED_KEYWORDS = [
+    "Viral Video",
+    "Video Viral",
+    "Leaked Video",
+    "Video Leak",
+    "Scandal",
+    "Adult Content News",
+    "Adult Industry News",
+    "Adult Star Controversy",
+    "Adult Star Viral Video",
+    "Adult Entertainment Scandal",
+    "OnlyFans Creator News",
+    "OnlyFans Controversy",
+    "OnlyFans Viral Video",
+    "Adult Creator Controversy",
+    "Adult Industry Breaking News",
+    "Adult Film Star News",
+    "Adult Creator Trending",
+    "Adult Industry Legal Case",
+    "Adult Platform Controversy"
+]
+
 ADULT_TERMS = {
     "en": [
         "adult entertainment industry scandal",
@@ -371,7 +394,8 @@ LOCAL_PUBLISHERS = {
 # Only publicly reported adult-entertainment industry news; no unrelated scandals.
 ADULT_MARKERS = [
     "adult entertainment", "adult industry", "adult film", "adult star",
-    "adult actress", "adult actor", "porn industry", "porn star", "pornstar",
+    "adult actress", "adult actor", "adult creator", "adult platform",
+    "adult content", "porn industry", "porn star", "pornstar",
     "onlyfans", "av actress", "av idol", "成人视频", "成人行业",
     "アダルト", "av女優", "성인 엔터테인먼트", "অ্যাডাল্ট ইন্ডাস্ট্রি",
     "एडल्ट इंडस्ट्री", "industria adulta", "industria del entretenimiento adulto",
@@ -416,7 +440,7 @@ def fetch_local_publishers(code, lang):
     if not sites:
         return []
     terms = ADULT_TERMS.get(lang, ADULT_TERMS["en"])
-    # Restrict to the user's existing video/scandal topics.
+    # Restrict to adult-industry topics.
     topic_query = " OR ".join('"' + t + '"' for t in terms[:5])
     site_query = " OR ".join("site:" + site for site in sites)
     query = "(" + topic_query + ") (" + site_query + ") when:2d"
@@ -431,6 +455,10 @@ def fetch_local_publishers(code, lang):
 
 def fetch_region(code, lang):
     terms = ADULT_TERMS.get(lang, ADULT_TERMS["en"])
+    if lang == "en":
+        # Group 19 selected phrases into three requests instead of 19 per country.
+        terms = [" OR ".join('"' + word + '"' for word in SELECTED_KEYWORDS[i:i+7])
+                 for i in range(0, len(SELECTED_KEYWORDS), 7)]
 
     output = []
     cutoff = (
@@ -440,7 +468,7 @@ def fetch_region(code, lang):
 
     for term in terms:
         params = {
-            "q": f'"{term}" when:1d',
+            "q": f"({term}) when:1d" if lang == "en" else f'"{term}" when:1d',
             "hl": "en",
             "gl": code,
             "ceid": f"{code}:en"
@@ -459,7 +487,7 @@ def fetch_region(code, lang):
                     node.findtext("title") or ""
                 ).strip()
 
-                if not title or not acceptable(title):
+                if not title or not adult_relevant(title):
                     continue
 
                 try:
@@ -747,7 +775,9 @@ if __name__ == "__main__":
     if "--self-test" in sys.argv:
         assert "CN" in REGIONS and "BR" in REGIONS and "ZA" in REGIONS
         assert not acceptable("private intimate video leak")
+        assert len(SELECTED_KEYWORDS) == 19
         assert adult_relevant("OnlyFans creator controversy")
+        assert adult_relevant("Adult creator trending news")
         assert not adult_relevant("Football viral video scandal")
         assert short_topic("Monika Kabir viral video - News")
         assert "for item in distinct_items(batch):" in open(__file__, encoding="utf-8").read()
