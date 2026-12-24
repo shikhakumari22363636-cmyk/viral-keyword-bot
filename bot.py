@@ -52,7 +52,13 @@ REGIONS = {
     "SK": "en", "SI": "en", "LT": "en", "LV": "en",
     "EE": "en", "IS": "en", "LU": "en", "MT": "en",
     "UY": "es", "PY": "es", "BO": "es", "EC": "es",
-    "VE": "es", "CR": "es", "PA": "es", "DO": "es"
+    "VE": "es", "CR": "es", "PA": "es", "DO": "es",
+    "GT": "es", "HN": "es", "SV": "es", "NI": "es",
+    "CU": "es", "HT": "fr", "BZ": "en", "GY": "en",
+    "SR": "nl", "JM": "en", "TT": "en", "BS": "en",
+    "BB": "en", "FJ": "en", "PG": "en", "WS": "en",
+    "SN": "fr", "CI": "fr", "CM": "fr", "RW": "en",
+    "ZM": "en", "ZW": "en", "BW": "en", "NA": "en"
 }
 
 TERMS = {
@@ -345,7 +351,21 @@ LOCAL_PUBLISHERS = {
     "GB": ["bbc.com", "theguardian.com"],
     "BR": ["g1.globo.com", "uol.com.br"],
     "MX": ["milenio.com", "eluniversal.com.mx"],
-    "NG": ["punchng.com", "vanguardngr.com"]
+    "NG": ["punchng.com", "vanguardngr.com"],
+    "CO": ["eltiempo.com", "elespectador.com"],
+    "AR": ["clarin.com", "lanacion.com.ar"],
+    "CL": ["latercera.com", "emol.com"],
+    "PE": ["elcomercio.pe", "infobae.com"],
+    "VE": ["el-nacional.com", "efectococuyo.com"],
+    "EC": ["eluniverso.com", "primicias.ec"],
+    "UY": ["elpais.com.uy", "montevideo.com.uy"],
+    "ZA": ["news24.com", "iol.co.za"],
+    "KE": ["nation.africa", "standardmedia.co.ke"],
+    "FR": ["lemonde.fr", "france24.com"],
+    "DE": ["spiegel.de", "dw.com"],
+    "ES": ["elpais.com", "elmundo.es"],
+    "IT": ["repubblica.it", "corriere.it"],
+    "AU": ["abc.net.au", "theguardian.com"]
 }
 
 def parse_news_items(xml_bytes, code, source, cutoff):
@@ -562,7 +582,7 @@ def run_news():
 
     sent = 0
 
-    for item in distinct_items(batch):
+    for item in []:  # Collection stores a batch; only /twenty sends keywords.
         if sent >= MAX_MESSAGES:
             break
 
@@ -583,7 +603,7 @@ def run_news():
             time.sleep(0.3)
 
     save_json(SEEN, sorted(seen))
-    print("Sent:", sent)
+    print("Collection finished; Telegram messages are command-only.")
 
 def rank(items):
     items = sorted(
@@ -592,12 +612,24 @@ def rank(items):
         reverse=True
     )
 
-    return [
-        short_topic(
-            item.get("keyword", "")
-        )
-        for item in distinct_items(items)[:20]
-    ]
+    # Frequency across independent headlines and recency are proxies, not verified virality.
+    groups = []
+    for item in items:
+        topic = short_topic(item.get("keyword", ""))
+        if not topic:
+            continue
+        match = next((g for g in groups if is_similar(topic, g["topic"], 89)), None)
+        if match:
+            match["count"] += 1
+            match["countries"].add(item.get("code", ""))
+            match["sources"].add(item.get("source", ""))
+        else:
+            groups.append({"topic": topic, "count": 1,
+                           "countries": {item.get("code", "")},
+                           "sources": {item.get("source", "")},
+                           "published": item.get("published", "")})
+    groups.sort(key=lambda g: (len(g["sources"]) * 3 + len(g["countries"]) * 2 + min(g["count"], 12), g["published"]), reverse=True)
+    return [g["topic"] for g in groups[:20]]
 
 def report():
     data = read_json(BATCH, {})
@@ -698,6 +730,13 @@ def run_commands():
     print("Command offset:", offset)
 
 if __name__ == "__main__":
+    if "--self-test" in sys.argv:
+        assert "CN" in REGIONS and "BR" in REGIONS and "ZA" in REGIONS
+        assert not acceptable("private intimate video leak")
+        assert short_topic("Monika Kabir viral video - News")
+        assert len(rank([{"keyword": "Monika Kabir viral video", "code": "BD", "source": "News", "published": "2026-12-24T00:00:00+00:00"}])) == 1
+        print("Self-test passed")
+        sys.exit(0)
     if not TOKEN or not CHAT_ID:
         sys.exit(
             "Missing TELEGRAM_BOT_TOKEN "
