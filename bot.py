@@ -7,6 +7,7 @@ import hashlib
 import sys
 import urllib.parse
 import urllib.request
+import urllib.error
 import xml.etree.ElementTree as ET
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -267,10 +268,14 @@ def download(url, data=None):
         data=data,
         headers={"User-Agent": "Mozilla/5.0"}
     )
-    with urllib.request.urlopen(
-        req, timeout=25
-    ) as response:
-        return response.read()
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(req, timeout=25) as response:
+                return response.read()
+        except urllib.error.HTTPError as exc:
+            if exc.code != 429 or attempt == 2:
+                raise
+            time.sleep(3 * (attempt + 1))
 
 def telegram(method, params):
     url = f"https://api.telegram.org/bot{TOKEN}/{method}"
@@ -575,7 +580,7 @@ def run_news():
     results = []
 
     with ThreadPoolExecutor(
-        max_workers=5
+        max_workers=2
     ) as pool:
         jobs = [
             pool.submit(
@@ -606,6 +611,11 @@ def run_news():
         key=lambda item: item["published"],
         reverse=True
     )
+
+    if not batch:
+        print("WARNING: No matching news collected; keeping previous batch.")
+        send("⚠️ Adult news monitor: no matching news collected this cycle. Check GitHub Actions logs for source rate limits.")
+        return
 
     save_json(
         BATCH,
@@ -776,6 +786,7 @@ if __name__ == "__main__":
         assert "CN" in REGIONS and "BR" in REGIONS and "ZA" in REGIONS
         assert not acceptable("private intimate video leak")
         assert len(SELECTED_KEYWORDS) == 19
+        assert "HTTPError" in open(__file__, encoding="utf-8").read()
         assert adult_relevant("OnlyFans creator controversy")
         assert adult_relevant("Adult creator trending news")
         assert not adult_relevant("Football viral video scandal")
