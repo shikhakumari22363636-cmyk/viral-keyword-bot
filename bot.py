@@ -12,6 +12,8 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
+from html import escape as html_escape
+from zoneinfo import ZoneInfo
 from email.utils import parsedate_to_datetime
 from rapidfuzz import fuzz
 from source_scoring import source_score, prioritize_sources
@@ -285,7 +287,7 @@ def telegram(method, params):
         download(url, data).decode()
     )
 
-def send(text):
+def send(text, parse_mode=None):
     if not TOKEN or not CHAT_ID:
         return False
 
@@ -296,7 +298,8 @@ def send(text):
                 {
                     "chat_id": CHAT_ID,
                     "text": text,
-                    "disable_web_page_preview": "true"
+                    "disable_web_page_preview": "true",
+                    **({"parse_mode": parse_mode} if parse_mode else {})
                 }
             )
             if result.get("ok"):
@@ -721,6 +724,33 @@ def topical_filter_self_test():
     assert news_topic_relevant("Leaked video sparks controversy online")
 
 
+def news_message(item, now=None):
+    """Readable headline, original article link, and publication day in India."""
+    headline = short_topic(item.get("keyword", ""))
+    if not headline:
+        return ""
+    local_now = (now or datetime.now(timezone.utc)).astimezone(ZoneInfo("Asia/Kolkata"))
+    raw_date = item.get("published", "")
+    try:
+        published = datetime.fromisoformat(raw_date.replace("Z", "+00:00"))
+        if published.tzinfo is None:
+            published = published.replace(tzinfo=timezone.utc)
+        local_date = published.astimezone(ZoneInfo("Asia/Kolkata")).date()
+        difference = (local_now.date() - local_date).days
+        day = "Today" if difference == 0 else "Yesterday" if difference == 1 else local_date.strftime("%d %b %Y")
+        date_label = f"{day} · {local_date.strftime('%d %b %Y')} (IST)"
+    except (ValueError, TypeError, AttributeError):
+        date_label = "Publication date unavailable"
+
+    link = item.get("link", "")
+    if safe_public_url(link):
+        domain = urllib.parse.urlsplit(link).netloc.removeprefix("www.")
+        source_line = f'<a href="{html_escape(link, quote=True)}">{html_escape(domain)}</a>'
+    else:
+        source_line = "Article link unavailable"
+    return f"<b>{html_escape(headline)}</b>\\n{source_line}\\n📅 {html_escape(date_label)}"
+
+
 def run_news():
     topical_filter_self_test()
     seen = set(read_json(SEEN, []))
@@ -794,9 +824,9 @@ def run_news():
         if key in seen:
             continue
 
-        message = short_topic(item["keyword"])
+        message = news_message(item)
 
-        if send(message):
+        if message and send(message, parse_mode="HTML"):
             seen.add(key)
             sent += 1
             time.sleep(0.3)
