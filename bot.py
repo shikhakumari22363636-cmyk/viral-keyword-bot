@@ -415,6 +415,44 @@ def adult_relevant(title):
     value = title.casefold()
     return acceptable(title) and any(marker.casefold() in value for marker in ADULT_MARKERS)
 
+# Apply topic validation to every source, not just the search query.
+# A search hit is not proof that the article itself is about the requested topic.
+TOPIC_PHRASES = {
+    "viral video", "video viral", "leaked video", "video leak",
+    "video leaked", "leaked footage", "viral clip", "video goes viral",
+    "caught on video", "caught on camera", "scandal", "controversy",
+    "onlyfans", "adult industry", "adult entertainment", "adult film",
+    "adult star", "adult creator", "porn star", "pornstar",
+}
+# Language-specific video/scandal expressions from the existing country search terms.
+TOPIC_PHRASES.update(
+    phrase.casefold()
+    for phrases in TERMS.values()
+    for phrase in phrases
+    if phrase.casefold() not in {"विवाद", "scandal", "escándalo", "scandale", "skandal"}
+)
+TOPIC_PHRASES.update(
+    phrase.casefold()
+    for phrases in ADULT_TERMS.values()
+    for phrase in phrases
+)
+
+def news_topic_relevant(title):
+    cleaned = clean_headline(title)
+    if not acceptable(cleaned) or len(cleaned) < 18:
+        return False
+    # Reject one- or two-word fragments and bare names.
+    if len(cleaned.split()) < 3:
+        return False
+    value = cleaned.casefold()
+    if any(phrase in value for phrase in TOPIC_PHRASES):
+        return True
+    # Scandal/controversy must be an explicit headline topic.
+    return bool(re.search(
+        r"\\b(scandal|controversy|controversial|scandalo|escandalo|escándalo|"
+        r"polêmica|polemica|skandal|scandale)\\b", value
+    ))
+
 def parse_news_items(xml_bytes, code, source, cutoff):
     output = []
     root = ET.fromstring(xml_bytes)
@@ -675,7 +713,16 @@ def fetch_saved_category_pages():
     print("Saved category pages checked:", min(len(pages), 100))
     return output
 
+def topical_filter_self_test():
+    assert not news_topic_relevant("Margot Robbie tipped major role")
+    assert not news_topic_relevant("Eamonn Holmes 40 year career")
+    assert not news_topic_relevant("Achariya Kamau")
+    assert news_topic_relevant("Celebrity scandal sparks new investigation")
+    assert news_topic_relevant("Leaked video sparks controversy online")
+
+
 def run_news():
+    topical_filter_self_test()
     seen = set(read_json(SEEN, []))
     results = fetch_saved_feeds()
     results.extend(fetch_saved_category_pages())
@@ -700,9 +747,12 @@ def run_news():
             except Exception as exc:
                 print("Collection error:", exc)
 
+    print("Raw collected candidates:", len(results))
+    relevant = [item for item in results if news_topic_relevant(item.get("keyword", ""))]
+    print("Rejected off-topic or incomplete headlines:", len(results) - len(relevant))
     unique = {}
 
-    for item in results:
+    for item in relevant:
         unique.setdefault(
             key_for(item), item
         )
