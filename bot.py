@@ -420,7 +420,7 @@ def parse_news_items(xml_bytes, code, source, cutoff):
     root = ET.fromstring(xml_bytes)
     for node in root.findall(".//item")[:30]:
         title = (node.findtext("title") or "").strip()
-        if not title or not adult_relevant(title):
+        if not title or not acceptable(title):
             continue
         try:
             published = parsedate_to_datetime(
@@ -445,8 +445,8 @@ def fetch_local_publishers(code, lang):
     sites = LOCAL_PUBLISHERS.get(code, [])
     if not sites:
         return []
-    terms = ADULT_TERMS.get(lang, ADULT_TERMS["en"])
-    # Restrict to adult-industry topics.
+    terms = TERMS.get(lang, TERMS["en"])[:3] + ADULT_TERMS.get(lang, ADULT_TERMS["en"])[:2]
+    # Include general viral/scandal coverage and adult-industry news.
     topic_query = " OR ".join('"' + t + '"' for t in terms[:5])
     site_query = " OR ".join("site:" + site for site in sites)
     query = "(" + topic_query + ") (" + site_query + ") when:2d"
@@ -460,7 +460,7 @@ def fetch_local_publishers(code, lang):
         return []
 
 def fetch_region(code, lang):
-    terms = ADULT_TERMS.get(lang, ADULT_TERMS["en"])
+    terms = TERMS.get(lang, TERMS["en"])[:3] + ADULT_TERMS.get(lang, ADULT_TERMS["en"])[:2]
     if lang == "en":
         # Group 19 selected phrases into three requests instead of 19 per country.
         terms = [" OR ".join('"' + word + '"' for word in SELECTED_KEYWORDS[i:i+7])
@@ -493,7 +493,7 @@ def fetch_region(code, lang):
                     node.findtext("title") or ""
                 ).strip()
 
-                if not title or not adult_relevant(title):
+                if not title or not acceptable(title):
                     continue
 
                 try:
@@ -1244,6 +1244,7 @@ if __name__ == "__main__":
         assert adult_relevant("OnlyFans creator controversy")
         assert adult_relevant("Adult creator trending news")
         assert not adult_relevant("Football viral video scandal")
+        assert acceptable("Football viral video scandal")
         assert short_topic("Monika Kabir viral video - News")
         assert not safe_public_url(None or "")
         assert "for item in distinct_items(batch):" in open(__file__, encoding="utf-8").read()
