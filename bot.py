@@ -1052,9 +1052,8 @@ def publisher_candidate(url, keyword="", title=""):
     path = parsed.path.lower().strip("/")
     if not path or path in ("login", "signup", "video", "videos", "search"):
         return False
-    # A /news/ URL is a legitimate section, but not a seed article.
-    # The discovery caller validates article and section roles separately.
-        return False
+    # Section paths are valid for section checks; article-only filtering
+    # is performed by the discovery caller.
     if any(x in path for x in ("/login", "/signup", "/privacy", "/terms", "/search/")):
         return False
     tokens = [t for t in re.findall(r"[^\W_]+", keyword.casefold(), re.UNICODE)
