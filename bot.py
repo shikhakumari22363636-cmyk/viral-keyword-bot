@@ -623,16 +623,16 @@ def matches_saved_seed(title, seed):
     if not seed:
         return True
     tokens = list(dict.fromkeys(
-        t for t in re.findall(r"[^\\W_]+", seed.casefold(), re.UNICODE)
+        t for t in re.findall(r"[^\W_]+", seed.casefold(), re.UNICODE)
         if len(t) > 2 and t not in DISCOVERY_GENERIC_WORDS
     ))
     if not tokens:
         return news_topic_relevant(title)
     headline = title.casefold()
-    if not all(re.search(r"(?<!\\w)" + re.escape(t) + r"(?!\\w)", headline) for t in tokens[:3]):
+    if not all(re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", headline) for t in tokens[:3]):
         return False
-    if re.search(r"\\b(video|videos|clip|clips|footage)\\b", seed, re.I):
-        if not re.search(r"\\b(video|videos|clip|clips|footage|filmed|recording|watch)\\b", headline, re.I):
+    if re.search(r"\b(video|videos|clip|clips|footage)\b", seed, re.I):
+        if not re.search(r"\b(video|videos|clip|clips|footage|filmed|recording|watch)\b", headline, re.I):
             return False
     return news_topic_relevant(title)
 
