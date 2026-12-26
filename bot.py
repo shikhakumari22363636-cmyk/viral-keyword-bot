@@ -1047,6 +1047,31 @@ def section_specificity(article_url, section_url):
     return prefix_bonus + depth
 
 
+def section_belongs_to_article(article_url, section_url, section_html):
+    """Do not mark a category verified just because it has unrelated news links.
+
+    Accept only an article-path parent section or a section listing the exact
+    article. Otherwise retain the source as pending for later review.
+    """
+    from bs4 import BeautifulSoup
+    from urllib.parse import urljoin, urlsplit, urldefrag
+    article = urlsplit(article_url)
+    section = urlsplit(section_url)
+    if article.hostname != section.hostname:
+        return False
+    apath = article.path.rstrip("/") + "/"
+    spath = section.path.rstrip("/") + "/"
+    if apath.startswith(spath) and apath != spath:
+        return True
+    soup = BeautifulSoup(section_html, "html.parser")
+    target_path = article.path.rstrip("/")
+    for a in soup.select('article a[href], main a[href], h2 a[href], h3 a[href]'):
+        linked = urlsplit(urldefrag(urljoin(section_url, a.get("href", "")))[0])
+        if linked.hostname == article.hostname and linked.path.rstrip("/") == target_path:
+            return True
+    return False
+
+
 def valid_news_section(url, html):
     """Require multiple distinct article-like links on the candidate section."""
     from bs4 import BeautifulSoup
@@ -1311,7 +1336,8 @@ def discover_keyword(keyword):
         for page in pages[1:]:
             try:
                 section_html = download(page)[:250000]
-                if publisher_candidate(page) and valid_news_section(page, section_html):
+                if (publisher_candidate(page) and valid_news_section(page, section_html)
+                        and section_belongs_to_article(link, page, section_html)):
                     verified_sections.append(page)
             except Exception as exc:
                 print("Section validation error:", type(exc).__name__)
