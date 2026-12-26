@@ -1115,6 +1115,17 @@ def discover_keyword(keyword):
                     return resolved
             except Exception as exc:
                 print("Google publisher URL resolution failed:", type(exc).__name__)
+            # Modern Google News RSS IDs are opaque; a normal HTTP redirect
+            # often stays on Google. Resolve using the maintained decoder.
+            try:
+                from gnews_decoder import decode
+                decoded = decode(link)
+                if isinstance(decoded, str) and safe_public_url(decoded):
+                    decoded_host = (urlsplit(decoded).hostname or "").lower()
+                    if decoded_host != "google.com" and not decoded_host.endswith(".google.com"):
+                        return decoded
+            except Exception as exc:
+                print("Google News decoder failed:", type(exc).__name__, str(exc)[:100])
             discovery_counts["google_links_unresolved"] += 1
             return ""
         return link
