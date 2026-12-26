@@ -1139,8 +1139,8 @@ def discover_keyword(keyword):
                         candidates.append((link, title))
                     elif link:
                         discovery_counts["publisher_rejected"] += 1
-                if len(candidates) > accepted_before:
-                    break
+                print("Discovery provider:", provider, "query:", query, "new candidates:", len(candidates) - accepted_before)
+                # Continue to the other provider: one valid result must not stop discovery.
             except Exception as exc:
                 print(provider, "search unavailable:", type(exc).__name__, str(exc)[:100])
 
