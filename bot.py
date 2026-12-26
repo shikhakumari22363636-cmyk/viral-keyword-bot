@@ -1171,15 +1171,34 @@ def discover_keyword(keyword):
             discovery_counts["google_links_unresolved"] += 1
             return ""
         return link
-    # Search in the likely source languages as well as English. English-only
-    # Google News results often miss Latin-American and Brazilian publishers.
+    # Discover across the languages already supported by the global monitor.
+    # One search per distinct language/edition avoids an unbounded country x query
+    # explosion. Country editions with the same language are rotated by coverage.
+    # Search the full keyword in each edition; add name-focused searches in English.
+    edition_overrides = {"zh": "TW:zh-Hant", "pt": "BR:pt-419",
+                         "es": "MX:es-419", "en": "US:en",
+                         "ar": "SA:ar", "hi": "IN:hi", "bn": "BD:bn",
+                         "id": "ID:id", "ur": "PK:ur"}
+    language_regions = {}
+    for country, language in REGIONS.items():
+        language_regions.setdefault(language, country)
+    # Add Urdu explicitly: Pakistan was previously configured as English only.
+    language_regions["ur"] = "PK"
     locale_queries = [(query, "en", "US", "US:en") for query in dict.fromkeys(queries)]
-    for query in dict.fromkeys(queries):
-        locale_queries.extend([
-            (query, "es-419", "AR", "AR:es-419"),
-            (query, "es-419", "MX", "MX:es-419"),
-            (query, "pt-BR", "BR", "BR:pt-419"),
-        ])
+    for language, country in language_regions.items():
+        if language == "en":
+            continue
+        edition = edition_overrides.get(language, country + ":" + language)
+        locale_queries.append((keyword, language, country, edition))
+    # Search major additional English-language editions and Spanish/Portuguese
+    # markets where the same person may be covered by different local publishers.
+    for country, language, edition in [
+        ("IN", "en", "IN:en"), ("GB", "en", "GB:en"),
+        ("AU", "en", "AU:en"), ("NG", "en", "NG:en"),
+        ("AR", "es-419", "AR:es-419"), ("ES", "es", "ES:es"),
+        ("BR", "pt-BR", "BR:pt-419"), ("PT", "pt-PT", "PT:pt-150"),
+    ]:
+        locale_queries.append((keyword, language, country, edition))
     discovery_counts["search_items"] = 0
     discovery_counts["resolved_links"] = 0
     for query, lang, region, edition in dict.fromkeys(locale_queries):
