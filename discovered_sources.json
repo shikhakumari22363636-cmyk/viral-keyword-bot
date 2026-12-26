@@ -15,6 +15,21 @@
     ]
   },
   {
+    "site": "www.out.com",
+    "article": "https://www.out.com/celebs/marlon-lundgren-garcia-calvin-klein",
+    "category_url": "https://www.out.com/celebs/",
+    "site_url": "https://www.out.com/",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "Marlon calvin klein VIDEO",
+    "added_at": "2026-12-26T06:01:34.662676+00:00",
+    "source_score": 55,
+    "score_reasons": [
+      "category URL",
+      "article URL"
+    ]
+  },
+  {
     "site": "momlovesbest.com",
     "article": "https://momlovesbest.com/kayla-name-meaning",
     "category_url": "",
@@ -275,6 +290,34 @@
     "status": "pending_site",
     "seed": "olivia and louis Video",
     "added_at": "2026-12-24T17:29:00.209610+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "timesofindia.indiatimes.com",
+    "article": "https://timesofindia.indiatimes.com/world/us-streamers/faze-banks-takes-swipe-at-marlon-lundgren-garcia-over-streaming-skills-while-praising-his-calvin-klein-deal/articleshow/136666537.cms",
+    "category_url": "",
+    "site_url": "https://timesofindia.indiatimes.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "Marlon calvin klein VIDEO",
+    "added_at": "2026-12-26T06:01:34.721718+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.gq.com",
+    "article": "https://www.gq.com/story/jung-kook-calvin-klein-collaboration-interview",
+    "category_url": "",
+    "site_url": "https://www.gq.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "Marlon calvin klein VIDEO",
+    "added_at": "2026-12-26T06:01:35.930248+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
