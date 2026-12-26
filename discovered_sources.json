@@ -1,5 +1,20 @@
 [
   {
+    "site": "veja.abril.com.br",
+    "article": "https://veja.abril.com.br/brasil/fiuk-andressa-urach-e-a-crise-financeira-como-prejuizo-em-filme-e-venda-de-carros-anteciparam-a-mudanca-para-o-conteudo-adulto/",
+    "category_url": "https://veja.abril.com.br/brasil/",
+    "site_url": "https://veja.abril.com.br/",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "Fiuk e Andressa Urach",
+    "added_at": "2026-12-26T05:48:27.845984+00:00",
+    "source_score": 55,
+    "score_reasons": [
+      "category URL",
+      "article URL"
+    ]
+  },
+  {
     "site": "momlovesbest.com",
     "article": "https://momlovesbest.com/kayla-name-meaning",
     "category_url": "",
