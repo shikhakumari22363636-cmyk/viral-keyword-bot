@@ -1223,7 +1223,7 @@ def discover_keyword(keyword):
                 discovery_counts["stale_rejected"] += 1
                 rejected += 1
                 continue
-            if re.search(r"\\b(video|videos|clip|clips)\\b", keyword, re.I):
+            if re.search(r"\b(video|videos|clip|clips)\b", keyword, re.I):
                 page_title = (metadata.title or title or "").casefold()
                 if not any(word in page_title or word in link.casefold() for word in ("video", "clip", "footage", "watch", "viral")):
                     discovery_counts.setdefault("nonvideo_rejected", 0)
