@@ -1021,6 +1021,15 @@ def find_article_sections(article_url, html):
         prefix = "/" + parts[0] + "/"
         if parts[0].lower() not in ("2023", "2024", "2025", "2026", "2027", "article", "story", "stories", "wiki", "watch", "video", "videos"):
             add(prefix, 4)
+    # Prefer category navigation that is linked from the article itself.
+    for a in soup.select('a[rel~="category"], a[rel~="section"], '
+                         '[class*="category"] a[href], [class*="section"] a[href], '
+                         'header nav a[href], nav a[href]'):
+        label = a.get_text(" ", strip=True).casefold()
+        href = a.get("href", "")
+        if label and len(label) <= 35 and not any(x in label for x in
+                ("login", "subscribe", "privacy", "contact", "home", "advertise")):
+            add(href, 5)
     # Explicit section navigation often lives outside breadcrumbs.
     for a in soup.select('nav a[href], a[rel~="section"], a[href*="/category/"]'):
         label = a.get_text(" ", strip=True).casefold()
@@ -1088,8 +1097,10 @@ def publisher_candidate(url, keyword="", title=""):
         headline = unescape(title).casefold()
         unique_tokens = list(dict.fromkeys(tokens))
         if len(unique_tokens) >= 2:
-            headline_hits = sum(bool(re.search(r"(?<!\\w)" + re.escape(t) + r"(?!\\w)", headline)) for t in unique_tokens[:2])
+            headline_hits = sum(bool(re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", headline)) for t in unique_tokens[:2])
             if headline_hits < 2:
+                return False
+            if len(unique_tokens) >= 3 and not all(re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", headline) for t in unique_tokens[:3]):
                 return False
         # A named keyword must actually occur in the result, not just a
         # generic "viral video" search result.
