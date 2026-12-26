@@ -861,51 +861,6 @@
     ]
   },
   {
-    "site": "soundcloud.com",
-    "article": "https://soundcloud.com/ruth-empoderada-dedovideo/full-ruth-empoderada-video",
-    "category_url": "https://soundcloud.com/ruth-empoderada-dedovideo/",
-    "site_url": "https://soundcloud.com/",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "Ruth Empoderada Video",
-    "added_at": "2026-12-26T07:01:09.674381+00:00",
-    "source_score": 55,
-    "score_reasons": [
-      "category URL",
-      "article URL"
-    ]
-  },
-  {
-    "site": "soundcloud.com",
-    "article": "https://soundcloud.com/full-ruth-empoderada/full-video-de-ruth-empoderada",
-    "category_url": "https://soundcloud.com/full-ruth-empoderada/",
-    "site_url": "https://soundcloud.com/",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "Ruth Empoderada Video",
-    "added_at": "2026-12-26T07:01:10.578886+00:00",
-    "source_score": 55,
-    "score_reasons": [
-      "category URL",
-      "article URL"
-    ]
-  },
-  {
-    "site": "ruth-empoderadaviral.bandcamp.com",
-    "article": "https://ruth-empoderadaviral.bandcamp.com/album/full-clip-video-ruth-empoderada-manualidad-video-de-ruth-ddeo",
-    "category_url": "https://ruth-empoderadaviral.bandcamp.com/album/",
-    "site_url": "https://ruth-empoderadaviral.bandcamp.com/",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "Ruth Empoderada Video",
-    "added_at": "2026-12-26T07:01:11.670226+00:00",
-    "source_score": 55,
-    "score_reasons": [
-      "category URL",
-      "article URL"
-    ]
-  },
-  {
     "site": "vibrasencorte.es",
     "article": "https://vibrasencorte.es/corazon/ruth-empoderada-video-filtrado-denuncias/",
     "category_url": "https://vibrasencorte.es/corazon/",
@@ -2320,20 +2275,6 @@
     "status": "pending_site",
     "seed": "Trini Neira Video",
     "added_at": "2026-12-26T06:54:30.466468+00:00",
-    "source_score": 35,
-    "score_reasons": [
-      "article URL"
-    ]
-  },
-  {
-    "site": "www.dailymotion.com",
-    "article": "https://www.dailymotion.com/video/xc287di",
-    "category_url": "",
-    "site_url": "https://www.dailymotion.com/",
-    "feed": null,
-    "status": "pending_site",
-    "seed": "Ruth Empoderada Video",
-    "added_at": "2026-12-26T07:01:12.430196+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
