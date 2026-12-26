@@ -671,7 +671,8 @@ def fetch_saved_category_pages():
     for entry in prioritize_sources(registry) if isinstance(registry, list) else []:
         if not isinstance(entry, dict) or entry.get("status") not in ("pending_feed", "pending_site", "pending_category"):
             continue
-        page = entry.get("category_url") or entry.get("site_url")
+        # Only monitor verified article sections; a homepage is not a section.
+        page = entry.get("category_url")
         if page and safe_public_url(page):
             pages[page] = entry.get("site", "Saved category")
     cutoff = datetime.now(timezone.utc) - timedelta(hours=8)
@@ -971,6 +972,12 @@ def find_article_sections(article_url, html):
             return
         url = urlunsplit((p.scheme, p.netloc, path + "/", "", ""))
         candidates[url] = max(weight, candidates.get(url, 0))
+    # Breadcrumbs may be exposed as schema.org markup, aria labels, or lists.
+    for a in soup.select('nav[aria-label*="breadcrumb" i] a[href], '
+                         '[itemtype*="BreadcrumbList"] a[href], '
+                         '[itemprop="itemListElement"] a[href], '
+                         'ol.breadcrumb a[href], .breadcrumbs a[href]'):
+        add(a.get("href"), 15)
     for a in soup.select('a[rel~="category"], [class*="breadcrumb"] a[href], '
                          '[itemprop="articleSection"] a[href], '
                          'a[href*="/category/"], a[href*="/entertainment/"], '
@@ -1160,7 +1167,6 @@ def discover_keyword(keyword):
                     break
             except Exception as exc:
                 print("Section validation error:", type(exc).__name__)
-        pages.append(home)
         # Keep the actual article and discovered category even when no RSS exists.
         # Feed discovery can be retried later; a missing feed must not erase the site.
         if article_key not in known_pages and len(registry) < MAX_SOURCES:
@@ -1178,8 +1184,7 @@ def discover_keyword(keyword):
                     entry["category_url"] = category
                     if entry.get("status") in ("pending_category", "pending_site", "pending_feed"):
                         entry["status"] = "pending_feed"
-        # Upgrade older records: retain the publisher URL as a direct-monitoring
-        # fallback when no usable section was found.
+        # Keep publisher homepage only as metadata, never as monitoring fallback.
         for entry in registry:
             if isinstance(entry, dict) and entry.get("article") == article_key:
                 entry.setdefault("site_url", home)
@@ -1190,7 +1195,7 @@ def discover_keyword(keyword):
         # Do not crawl or save unrelated site-wide RSS feeds.
         if len(registry) >= MAX_SOURCES:
             break
-    # Backfill old RSS-less sources so they remain monitored without new keywords.
+    # Backfill metadata on old RSS-less sources, but do not monitor homepages.
     for entry in registry:
         if not isinstance(entry, dict) or entry.get("feed"):
             continue
@@ -1200,7 +1205,7 @@ def discover_keyword(keyword):
             if parsed_old.scheme in ("https", "http") and parsed_old.netloc:
                 entry["site_url"] = parsed_old.scheme + "://" + parsed_old.netloc + "/"
         if not entry.get("category_url") and entry.get("site_url"):
-            entry["status"] = "pending_site"
+            entry["status"] = "pending_site"  # discovery pending, not monitored
     # Discard previously admitted search engines, encyclopedias and software
     # landing pages. They are not reliable news publisher sources.
     registry = [entry for entry in registry if isinstance(entry, dict)
