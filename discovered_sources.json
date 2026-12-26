@@ -30,6 +30,21 @@
     ]
   },
   {
+    "site": "www.si.com",
+    "article": "https://www.si.com/nfl/ravens-marlon-humphrey-taunts-steelers-calvin-austin-pick-six",
+    "category_url": "https://www.si.com/nfl/",
+    "site_url": "https://www.si.com/",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "Marlon calvin klein VIDEO",
+    "added_at": "2026-12-26T06:06:59.250642+00:00",
+    "source_score": 55,
+    "score_reasons": [
+      "category URL",
+      "article URL"
+    ]
+  },
+  {
     "site": "momlovesbest.com",
     "article": "https://momlovesbest.com/kayla-name-meaning",
     "category_url": "",
@@ -318,6 +333,48 @@
     "status": "pending_site",
     "seed": "Marlon calvin klein VIDEO",
     "added_at": "2026-12-26T06:01:35.930248+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "sports.ndtv.com",
+    "article": "https://sports.ndtv.com/us/us-streamers/marlon-lands-calvin-klein-campaign-as-lacy-celebrates-his-friend-s-biggest-career-milestone-12445162",
+    "category_url": "",
+    "site_url": "https://sports.ndtv.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "Marlon calvin klein VIDEO",
+    "added_at": "2026-12-26T06:06:56.806683+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.sportskeeda.com",
+    "article": "https://www.sportskeeda.com/us/streamers/news-you-offer-absolutely-nothing-else-faze-banks-takes-dig-marlon-following-calvin-klein-partnership",
+    "category_url": "",
+    "site_url": "https://www.sportskeeda.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "Marlon calvin klein VIDEO",
+    "added_at": "2026-12-26T06:06:58.016172+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "tennistonic.com",
+    "article": "https://tennistonic.com/head-to-head-compare/Marlon-Vankan-Vs-Calvin-Hemery/",
+    "category_url": "",
+    "site_url": "https://tennistonic.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "Marlon calvin klein VIDEO",
+    "added_at": "2026-12-26T06:06:59.368577+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
