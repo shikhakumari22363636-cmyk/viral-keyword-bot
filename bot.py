@@ -1025,7 +1025,8 @@ def valid_news_section(url, html):
                 and not any(x in path.lower() for x in ("/tag/", "/author/", "/search/", "/login", "/privacy"))
                 and (p.path.startswith(section_path) or a.find_parent(["article", "h2", "h3", "main"]))):
             links.add(path)
-    return len(links) >= 2
+    # A sparse but genuine category may contain only one current article.
+    return len(links) >= 1
 
 
 DISCOVERY_BLOCKED_HOSTS = (
@@ -1049,7 +1050,10 @@ def publisher_candidate(url, keyword="", title=""):
     if any(host == bad or host.endswith("." + bad) for bad in DISCOVERY_BLOCKED_HOSTS):
         return False
     path = parsed.path.lower().strip("/")
-    if not path or path in ("login", "signup", "video", "videos", "search", "news"):
+    if not path or path in ("login", "signup", "video", "videos", "search"):
+        return False
+    # A /news/ URL is a legitimate section, but not a seed article.
+    # The discovery caller validates article and section roles separately.
         return False
     if any(x in path for x in ("/login", "/signup", "/privacy", "/terms", "/search/")):
         return False
@@ -1062,7 +1066,7 @@ def publisher_candidate(url, keyword="", title=""):
         # A search hit must mention the named subject, not merely a generic
         # word such as video; tolerate one noisy modifier in long queries.
         unique_tokens = list(dict.fromkeys(tokens))
-        hits = sum(bool(re.search(r"(?<!\\w)" + re.escape(t) + r"(?!\\w)", haystack)) for t in unique_tokens)
+        hits = sum(bool(re.search(r"(?<!\w)" + re.escape(t) + r"(?!\w)", haystack)) for t in unique_tokens)
         required = 2 if len(unique_tokens) >= 2 else 1
         if hits < required:
             return False
@@ -1096,6 +1100,7 @@ def discover_keyword(keyword):
     candidates = []
     seen_results = set()
     # Google News RSS is the primary, no-key news search provider.
+    discovery_counts = {"google_links_unresolved": 0, "publisher_rejected": 0, "article_fetch_failed": 0, "section_rejected": 0}
     # Bing RSS remains a fallback when Google yields no usable publisher URLs.
     from urllib.request import Request, urlopen
     def publisher_link(link):
@@ -1111,6 +1116,7 @@ def discover_keyword(keyword):
                     return resolved
             except Exception as exc:
                 print("Google publisher URL resolution failed:", type(exc).__name__)
+            discovery_counts["google_links_unresolved"] += 1
             return ""
         return link
     for query in dict.fromkeys(queries):
@@ -1128,9 +1134,11 @@ def discover_keyword(keyword):
                     raw_link = unescape((item.findtext("link") or "").strip())
                     title = unescape((item.findtext("title") or "").strip())
                     link = publisher_link(raw_link)
-                    if link and link not in seen_results and publisher_candidate(link, keyword, title):
+                    if link and link not in seen_results and publisher_candidate(link, keyword, title) and urlsplit(link).path.strip("/").lower() not in ("news", "entertainment", "celebrity"):
                         seen_results.add(link)
                         candidates.append((link, title))
+                    elif link:
+                        discovery_counts["publisher_rejected"] += 1
                 if len(candidates) > accepted_before:
                     break
             except Exception as exc:
@@ -1156,6 +1164,7 @@ def discover_keyword(keyword):
             html = download(link).decode("utf-8", errors="replace")[:350000]
             pages.extend(find_article_sections(link, html))
         except Exception as exc:
+            discovery_counts["article_fetch_failed"] += 1
             print("Category discovery error:", type(exc).__name__)
         # Only verified section candidates; do not substitute the homepage.
         category = ""
@@ -1167,6 +1176,8 @@ def discover_keyword(keyword):
                     break
             except Exception as exc:
                 print("Section validation error:", type(exc).__name__)
+        if not category:
+            discovery_counts["section_rejected"] += 1
         # Keep the actual article and discovered category even when no RSS exists.
         # Feed discovery can be retried later; a missing feed must not erase the site.
         if article_key not in known_pages and len(registry) < MAX_SOURCES:
@@ -1213,6 +1224,7 @@ def discover_keyword(keyword):
                                         entry.get("site_url") or entry.get("feed") or "")]
     registry = prioritize_sources(registry)
     save_json(SOURCES, registry)
+    print("Discovery diagnostics:", json.dumps({"keyword": keyword, "accepted_articles": len(checked), **discovery_counts}))
     sites = {e.get("site") for e in registry if isinstance(e, dict) and e.get("site")}
     sections = {e.get("category_url") for e in registry if isinstance(e, dict) and e.get("category_url")}
     return {"feeds_added": added, "checked": len(checked), "rejected": rejected,
