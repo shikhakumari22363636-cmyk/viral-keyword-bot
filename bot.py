@@ -1086,6 +1086,7 @@ def publisher_candidate(url, keyword="", title=""):
         # Require the named subject in the headline itself, not merely
         # unrelated names found in an article URL or generic product term.
         headline = unescape(title).casefold()
+        unique_tokens = list(dict.fromkeys(tokens))
         if len(unique_tokens) >= 2:
             headline_hits = sum(bool(re.search(r"(?<!\\w)" + re.escape(t) + r"(?!\\w)", headline)) for t in unique_tokens[:2])
             if headline_hits < 2:
