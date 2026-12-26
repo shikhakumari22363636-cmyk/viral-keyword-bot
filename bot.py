@@ -1234,6 +1234,8 @@ def discover_keyword(keyword):
         except Exception as exc:
             discovery_counts["article_fetch_failed"] += 1
             print("Category discovery error:", type(exc).__name__)
+            rejected += 1
+            continue  # Never save an article whose content/date could not be checked.
         # Only verified section candidates; do not substitute the homepage.
         category = ""
         for page in pages[1:]:
