@@ -1050,6 +1050,14 @@ def valid_news_section(url, html):
                 and not any(x in path.lower() for x in ("/tag/", "/author/", "/search/", "/login", "/privacy"))
                 and (p.path.startswith(section_path) or a.find_parent(["article", "h2", "h3", "main"]))):
             links.add(path)
+    # A section must be linked to the current article's category, not merely
+    # be a generic page with unrelated article cards. Reject common catch-all
+    # landing sections unless they are a specific entertainment/news subsection.
+    path_parts = [part for part in urlsplit(url).path.lower().split("/") if part]
+    broad_sections = {"noticias", "news", "tendencias", "trending", "latest",
+                      "destacado-1", "general", "actualidad"}
+    if len(path_parts) == 1 and path_parts[0] in broad_sections:
+        return False
     # Generic navigation pages can contain article cards too. Do not treat
     # /home/, /careers/, /crime/ or an individual story as a verified section.
     path = urlsplit(url).path.rstrip("/").lower()
