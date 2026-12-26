@@ -1072,7 +1072,8 @@ def valid_news_section(url, html):
 DISCOVERY_BLOCKED_HOSTS = (
     "wikipedia.org", "wikimedia.org", "bing.com", "google.com",
     "youtube.com", "facebook.com", "instagram.com", "tiktok.com",
-    "pinterest.com", "monica.im", "monicahq.com"
+    "pinterest.com", "monica.im", "monicahq.com",
+    "soundcloud.com", "bandcamp.com", "dailymotion.com"
 )
 DISCOVERY_GENERIC_WORDS = {
     "viral", "video", "videos", "scandal", "news", "latest", "breaking",
