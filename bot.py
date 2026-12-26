@@ -972,6 +972,29 @@ def find_article_sections(article_url, html):
             return
         url = urlunsplit((p.scheme, p.netloc, path + "/", "", ""))
         candidates[url] = max(weight, candidates.get(url, 0))
+    # Many publishers expose breadcrumbs only in JSON-LD, not HTML anchors.
+    for script in soup.select('script[type="application/ld+json"]'):
+        try:
+            data = json.loads(script.string or script.get_text() or "")
+        except (ValueError, TypeError):
+            continue
+        def walk(obj):
+            if isinstance(obj, list):
+                for child in obj:
+                    yield from walk(child)
+            elif isinstance(obj, dict):
+                kind = obj.get("@type", "")
+                if kind == "BreadcrumbList" or (isinstance(kind, list) and "BreadcrumbList" in kind):
+                    for crumb in obj.get("itemListElement", []):
+                        if isinstance(crumb, dict):
+                            item = crumb.get("item", {})
+                            href = item.get("@id") or item.get("url") if isinstance(item, dict) else item
+                            if href:
+                                add(href, 18)
+                for child in obj.values():
+                    if isinstance(child, (dict, list)):
+                        yield from walk(child)
+        list(walk(data))
     # Breadcrumbs may be exposed as schema.org markup, aria labels, or lists.
     for a in soup.select('nav[aria-label*="breadcrumb" i] a[href], '
                          '[itemtype*="BreadcrumbList"] a[href], '
@@ -1060,6 +1083,13 @@ def publisher_candidate(url, keyword="", title=""):
               if len(t) > 2 and t not in DISCOVERY_GENERIC_WORDS]
     if tokens:
         haystack = (unescape(title) + " " + urllib.parse.unquote(parsed.path)).casefold()
+        # Require the named subject in the headline itself, not merely
+        # unrelated names found in an article URL or generic product term.
+        headline = unescape(title).casefold()
+        if len(unique_tokens) >= 2:
+            headline_hits = sum(bool(re.search(r"(?<!\\w)" + re.escape(t) + r"(?!\\w)", headline)) for t in unique_tokens[:2])
+            if headline_hits < 2:
+                return False
         # A named keyword must actually occur in the result, not just a
         # generic "viral video" search result.
         # A search hit must mention the named subject, not merely a generic
