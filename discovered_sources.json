@@ -130,10 +130,10 @@
   {
     "site": "www.udiscovermusic.com",
     "article": "https://www.udiscovermusic.com/news/olivia-rodrigo-the-cure-pause-collection/",
-    "category_url": "https://www.udiscovermusic.com/news/frankie-valli-rip/",
+    "category_url": null,
     "site_url": "https://www.udiscovermusic.com/",
     "feed": null,
-    "status": "pending_feed",
+    "status": "pending_review",
     "seed": "Olivia Rodrigo Video",
     "added_at": "2026-12-26T06:11:29.816804+00:00",
     "source_score": 70,
@@ -141,7 +141,8 @@
       "category URL",
       "recognizable section",
       "article URL"
-    ]
+    ],
+    "review_reason": "Article identity or saved category mismatch; do not treat as verified"
   },
   {
     "site": "www.vice.com",
@@ -258,10 +259,10 @@
   {
     "site": "www.geo.tv",
     "article": "https://www.geo.tv/latest/696492-olivia-rodrigo-celebrates-special-milestone-on-christmas-eve",
-    "category_url": "https://www.geo.tv/category/geo-fact-check/",
+    "category_url": null,
     "site_url": "https://www.geo.tv/",
     "feed": null,
-    "status": "pending_feed",
+    "status": "pending_review",
     "seed": "Olivia Rodrigo Video",
     "added_at": "2026-12-26T06:13:36.768205+00:00",
     "source_score": 70,
@@ -269,15 +270,16 @@
       "category URL",
       "recognizable section",
       "article URL"
-    ]
+    ],
+    "review_reason": "Article identity or saved category mismatch; do not treat as verified"
   },
   {
     "site": "www.thepinknews.com",
     "article": "https://www.thepinknews.com/2026/12/22/taylor-swift-chiefs-2026/",
-    "category_url": "https://www.thepinknews.com/news/",
+    "category_url": null,
     "site_url": "https://www.thepinknews.com/",
     "feed": null,
-    "status": "pending_feed",
+    "status": "pending_review",
     "seed": "Olivia Rodrigo Video",
     "added_at": "2026-12-26T06:13:39.044493+00:00",
     "source_score": 70,
@@ -285,7 +287,8 @@
       "category URL",
       "recognizable section",
       "article URL"
-    ]
+    ],
+    "review_reason": "Article identity or saved category mismatch; do not treat as verified"
   },
   {
     "site": "www.centraloregondaily.com",
@@ -306,10 +309,10 @@
   {
     "site": "www.legit.ng",
     "article": "https://www.legit.ng/entertainment/celebrities/1748236-nicole-tv-responds-fans-question-viral-adult-video-unexpected-answer/",
-    "category_url": "https://www.legit.ng/entertainment/",
+    "category_url": null,
     "site_url": "https://www.legit.ng/",
     "feed": null,
-    "status": "pending_feed",
+    "status": "pending_review",
     "seed": "Kayla Nicole Video",
     "added_at": "2026-12-26T06:30:40.186846+00:00",
     "source_score": 70,
@@ -317,7 +320,8 @@
       "category URL",
       "recognizable section",
       "article URL"
-    ]
+    ],
+    "review_reason": "Article identity or saved category mismatch; do not treat as verified"
   },
   {
     "site": "ensegundos.do",
@@ -400,17 +404,18 @@
   {
     "site": "www.si.com",
     "article": "https://www.si.com/nfl/ravens-marlon-humphrey-taunts-steelers-calvin-austin-pick-six",
-    "category_url": "https://www.si.com/nfl/",
+    "category_url": null,
     "site_url": "https://www.si.com/",
     "feed": null,
-    "status": "pending_feed",
+    "status": "pending_review",
     "seed": "Marlon calvin klein VIDEO",
     "added_at": "2026-12-26T06:06:59.250642+00:00",
     "source_score": 55,
     "score_reasons": [
       "category URL",
       "article URL"
-    ]
+    ],
+    "review_reason": "Article identity or saved category mismatch; do not treat as verified"
   },
   {
     "site": "www.foxnews.com",
@@ -2208,16 +2213,17 @@
   {
     "site": "www.ibtimes.co.uk",
     "article": "https://www.ibtimes.co.uk/nicole-tv-responds-onlyfans-reaction-1840749",
-    "category_url": "",
+    "category_url": null,
     "site_url": "https://www.ibtimes.co.uk/",
     "feed": null,
-    "status": "pending_site",
+    "status": "pending_review",
     "seed": "Kayla Nicole Video",
     "added_at": "2026-12-26T06:30:44.474000+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
-    ]
+    ],
+    "review_reason": "Article identity or saved category mismatch; do not treat as verified"
   },
   {
     "site": "www.biobiochile.cl",
