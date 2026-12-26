@@ -618,6 +618,25 @@ def distinct_items(items):
     return selected
 
 
+def matches_saved_seed(title, seed):
+    """Prevent broad saved categories from emitting unrelated named stories."""
+    if not seed:
+        return True
+    tokens = list(dict.fromkeys(
+        t for t in re.findall(r"[^\\W_]+", seed.casefold(), re.UNICODE)
+        if len(t) > 2 and t not in DISCOVERY_GENERIC_WORDS
+    ))
+    if not tokens:
+        return news_topic_relevant(title)
+    headline = title.casefold()
+    if not all(re.search(r"(?<!\\w)" + re.escape(t) + r"(?!\\w)", headline) for t in tokens[:3]):
+        return False
+    if re.search(r"\\b(video|videos|clip|clips|footage)\\b", seed, re.I):
+        if not re.search(r"\\b(video|videos|clip|clips|footage|filmed|recording|watch)\\b", headline, re.I):
+            return False
+    return news_topic_relevant(title)
+
+
 def fetch_saved_feeds():
     # Validated feeds are checked once per news cycle, not once per country.
     feeds = read_json(SOURCES, [])
@@ -636,7 +655,7 @@ def fetch_saved_feeds():
                 nodes = root.findall(".//{http://www.w3.org/2005/Atom}entry")
             for node in nodes[:30]:
                 title = (node.findtext("title") or node.findtext("{http://www.w3.org/2005/Atom}title") or "").strip()
-                if not title or not acceptable(title):
+                if not title or not acceptable(title) or not matches_saved_seed(title, entry.get("seed", "")):
                     continue
                 date = (node.findtext("pubDate") or node.findtext("{http://www.w3.org/2005/Atom}published")
                         or node.findtext("{http://www.w3.org/2005/Atom}updated") or "")
@@ -674,10 +693,12 @@ def fetch_saved_category_pages():
         # Only monitor verified article sections; a homepage is not a section.
         page = entry.get("category_url")
         if page and safe_public_url(page):
-            pages[page] = entry.get("site", "Saved category")
+            pages.setdefault(page, []).append(entry)
     cutoff = datetime.now(timezone.utc) - timedelta(hours=8)
     def scan(pair):
-        page, site = pair
+        page, entries = pair
+        site = entries[0].get("site", "Saved category")
+        seeds = [e.get("seed", "") for e in entries]
         found = []
         try:
             soup = BeautifulSoup(download(page)[:350000], "html.parser")
@@ -701,7 +722,7 @@ def fetch_saved_category_pages():
                     date = date.astimezone(timezone.utc)
                     if not cutoff <= date <= datetime.now(timezone.utc) + timedelta(minutes=15):
                         continue
-                    if acceptable(metadata.title):
+                    if acceptable(metadata.title) and any(matches_saved_seed(metadata.title, seed) for seed in seeds):
                         found.append({"code": "GLOBAL", "keyword": metadata.title,
                                       "short_keyword": short_topic(metadata.title),
                                       "source": site, "link": target, "published": date.isoformat()})
