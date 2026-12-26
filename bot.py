@@ -1171,27 +1171,41 @@ def discover_keyword(keyword):
             discovery_counts["google_links_unresolved"] += 1
             return ""
         return link
+    # Search in the likely source languages as well as English. English-only
+    # Google News results often miss Latin-American and Brazilian publishers.
+    locale_queries = [(query, "en", "US", "US:en") for query in dict.fromkeys(queries)]
     for query in dict.fromkeys(queries):
-        for provider in ("google", "bing"):
+        locale_queries.extend([
+            (query, "es-419", "AR", "AR:es-419"),
+            (query, "es-419", "MX", "MX:es-419"),
+            (query, "pt-BR", "BR", "BR:pt-419"),
+        ])
+    discovery_counts["search_items"] = 0
+    discovery_counts["resolved_links"] = 0
+    for query, lang, region, edition in dict.fromkeys(locale_queries):
+        for provider in (("google", "bing") if lang == "en" else ("google",)):
             try:
                 if provider == "google":
                     url = "https://news.google.com/rss/search?" + urllib.parse.urlencode(
-                        {"q": query, "hl": "en", "gl": "US", "ceid": "US:en"})
+                        {"q": query, "hl": lang, "gl": region, "ceid": edition})
                 else:
                     url = "https://www.bing.com/search?" + urllib.parse.urlencode(
                         {"q": query, "format": "rss", "count": "50"})
                 root = ET.fromstring(download(url))
                 accepted_before = len(candidates)
+                discovery_counts["search_items"] += len(root.findall(".//item"))
                 for item in root.findall(".//item")[:50]:
                     raw_link = unescape((item.findtext("link") or "").strip())
                     title = unescape((item.findtext("title") or "").strip())
                     link = publisher_link(raw_link)
+                    if link:
+                        discovery_counts["resolved_links"] += 1
                     if link and link not in seen_results and publisher_candidate(link, keyword, title) and urlsplit(link).path.strip("/").lower() not in ("news", "entertainment", "celebrity"):
                         seen_results.add(link)
                         candidates.append((link, title))
                     elif link:
                         discovery_counts["publisher_rejected"] += 1
-                print("Discovery provider:", provider, "query:", query, "new candidates:", len(candidates) - accepted_before)
+                print("Discovery provider:", provider, "locale:", edition, "query:", query, "new candidates:", len(candidates) - accepted_before)
                 # Continue to the other provider: one valid result must not stop discovery.
             except Exception as exc:
                 print(provider, "search unavailable:", type(exc).__name__, str(exc)[:100])
