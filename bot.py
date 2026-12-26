@@ -1041,7 +1041,14 @@ def valid_news_section(url, html):
                 and not any(x in path.lower() for x in ("/tag/", "/author/", "/search/", "/login", "/privacy"))
                 and (p.path.startswith(section_path) or a.find_parent(["article", "h2", "h3", "main"]))):
             links.add(path)
-    # A sparse but genuine category may contain only one current article.
+    # Generic navigation pages can contain article cards too. Do not treat
+    # /home/, /careers/, /crime/ or an individual story as a verified section.
+    path = urlsplit(url).path.rstrip("/").lower()
+    segments = [part for part in path.split("/") if part]
+    if not segments or segments[-1] in ("home", "careers", "crime", "privacy", "about", "contact"):
+        return False
+    if segments[-1].endswith((".html", ".htm", ".php")) or re.search(r"\\d{6,}", segments[-1]):
+        return False
     return len(links) >= 1
 
 
@@ -1198,6 +1205,31 @@ def discover_keyword(keyword):
         pages = [link]
         try:
             html = download(link).decode("utf-8", errors="replace")[:350000]
+            # Skip dated stale stories and undated biography/profile pages.
+            # These are not evidence of current video news.
+            from bs4 import BeautifulSoup
+            import trafilatura
+            metadata = trafilatura.extract_metadata(html, default_url=link)
+            if not metadata or not metadata.date:
+                discovery_counts.setdefault("undated_rejected", 0)
+                discovery_counts["undated_rejected"] += 1
+                rejected += 1
+                continue
+            published = datetime.fromisoformat(str(metadata.date).replace("Z", "+00:00"))
+            if published.tzinfo is None:
+                published = published.replace(tzinfo=timezone.utc)
+            if not datetime.now(timezone.utc) - timedelta(days=30) <= published.astimezone(timezone.utc) <= datetime.now(timezone.utc) + timedelta(days=1):
+                discovery_counts.setdefault("stale_rejected", 0)
+                discovery_counts["stale_rejected"] += 1
+                rejected += 1
+                continue
+            if re.search(r"\\b(video|videos|clip|clips)\\b", keyword, re.I):
+                page_title = (metadata.title or title or "").casefold()
+                if not any(word in page_title or word in link.casefold() for word in ("video", "clip", "footage", "watch", "viral")):
+                    discovery_counts.setdefault("nonvideo_rejected", 0)
+                    discovery_counts["nonvideo_rejected"] += 1
+                    rejected += 1
+                    continue
             pages.extend(find_article_sections(link, html))
         except Exception as exc:
             discovery_counts["article_fetch_failed"] += 1
