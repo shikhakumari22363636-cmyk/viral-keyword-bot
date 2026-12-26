@@ -320,6 +320,22 @@
     ]
   },
   {
+    "site": "www.centraloregondaily.com",
+    "article": "https://www.centraloregondaily.com/news/entertainment/bryce-hall-arrested-for-felony-domestic-violence-against-ex-mika-lafuente/article_f67bf017-6703-5d44-8ae0-dbb079d64a08.html",
+    "category_url": "https://www.centraloregondaily.com/news/",
+    "site_url": "https://www.centraloregondaily.com/",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "Mika Lafuente VIDEO",
+    "added_at": "2026-12-26T06:24:14.552277+00:00",
+    "source_score": 70,
+    "score_reasons": [
+      "category URL",
+      "recognizable section",
+      "article URL"
+    ]
+  },
+  {
     "site": "veja.abril.com.br",
     "article": "https://veja.abril.com.br/brasil/fiuk-andressa-urach-e-a-crise-financeira-como-prejuizo-em-filme-e-venda-de-carros-anteciparam-a-mudanca-para-o-conteudo-adulto/",
     "category_url": "https://veja.abril.com.br/brasil/",
@@ -598,6 +614,51 @@
     "status": "pending_feed",
     "seed": "Olivia Rodrigo Video",
     "added_at": "2026-12-26T06:14:13.153222+00:00",
+    "source_score": 55,
+    "score_reasons": [
+      "category URL",
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.legit.ng",
+    "article": "https://www.legit.ng/ask-legit/biographies/1627216-mika-lafuente-biography-model-dating-bryce-hall/",
+    "category_url": "https://www.legit.ng/ask-legit/",
+    "site_url": "https://www.legit.ng/",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "Mika Lafuente VIDEO",
+    "added_at": "2026-12-26T06:24:17.308470+00:00",
+    "source_score": 55,
+    "score_reasons": [
+      "category URL",
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.indiatimes.com",
+    "article": "https://www.indiatimes.com/trending/why-was-bryce-hall-arrested-tiktok-star-faces-felony-domestic-violence-charges-after-alleged-incident-with-ex-girlfriend-mika-lafuente/articleshow/134936186.html",
+    "category_url": "https://www.indiatimes.com/trending/",
+    "site_url": "https://www.indiatimes.com/",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "Mika Lafuente VIDEO",
+    "added_at": "2026-12-26T06:24:20.103356+00:00",
+    "source_score": 55,
+    "score_reasons": [
+      "category URL",
+      "article URL"
+    ]
+  },
+  {
+    "site": "headlineplanet.com",
+    "article": "https://headlineplanet.com/home/2024/02/18/bryce-hall-mikaela-mika-lafuente-attend-peoples-choice-awards-together-special-look/",
+    "category_url": "https://headlineplanet.com/home/",
+    "site_url": "https://headlineplanet.com/",
+    "feed": null,
+    "status": "pending_feed",
+    "seed": "Mika Lafuente VIDEO",
+    "added_at": "2026-12-26T06:24:27.363652+00:00",
     "source_score": 55,
     "score_reasons": [
       "category URL",
@@ -1649,6 +1710,62 @@
     "status": "pending_site",
     "seed": "Olivia Rodrigo Video",
     "added_at": "2026-12-26T06:14:13.403329+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.aol.co.uk",
+    "article": "https://www.aol.co.uk/articles/bryce-hall-arrested-felony-domestic-175224000.html",
+    "category_url": "",
+    "site_url": "https://www.aol.co.uk/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "Mika Lafuente VIDEO",
+    "added_at": "2026-12-26T06:24:15.266035+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.ibtimes.co.uk",
+    "article": "https://www.ibtimes.co.uk/bryce-hall-faces-domestic-violence-charges-involving-ex-mika-lafuente-rep-denies-allegations-1825754",
+    "category_url": "",
+    "site_url": "https://www.ibtimes.co.uk/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "Mika Lafuente VIDEO",
+    "added_at": "2026-12-26T06:24:18.294310+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.barstoolsports.com",
+    "article": "https://www.barstoolsports.com/blog/3577555/update-more-cheeky-runway-clips-of-argentinian-model-mika-lafuente-have-and-a",
+    "category_url": "",
+    "site_url": "https://www.barstoolsports.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "Mika Lafuente VIDEO",
+    "added_at": "2026-12-26T06:24:20.724866+00:00",
+    "source_score": 35,
+    "score_reasons": [
+      "article URL"
+    ]
+  },
+  {
+    "site": "www.barstoolsports.com",
+    "article": "https://www.barstoolsports.com/blog/3577408/argentinian-model-mika-lafuente-is-going-mega-viral-for-what-many-are-calling",
+    "category_url": "",
+    "site_url": "https://www.barstoolsports.com/",
+    "feed": null,
+    "status": "pending_site",
+    "seed": "Mika Lafuente VIDEO",
+    "added_at": "2026-12-26T06:24:21.111980+00:00",
     "source_score": 35,
     "score_reasons": [
       "article URL"
