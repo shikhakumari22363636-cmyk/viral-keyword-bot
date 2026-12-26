@@ -1031,6 +1031,22 @@ def find_article_sections(article_url, html):
     return [url for url, _ in sorted(candidates.items(), key=lambda x: -x[1])[:12]]
 
 
+def section_specificity(article_url, section_url):
+    """Prefer a real article's deepest matching section, not the site root."""
+    from urllib.parse import urlsplit
+    article = urlsplit(article_url)
+    section = urlsplit(section_url)
+    if article.hostname != section.hostname:
+        return -1
+    article_path = article.path.rstrip("/") + "/"
+    section_path = section.path.rstrip("/") + "/"
+    depth = len([part for part in section.path.split("/") if part])
+    # A verified breadcrumb/category is acceptable even if article URL is flat.
+    # Matching article URL prefixes are stronger evidence than generic nav.
+    prefix_bonus = 100 if article_path.startswith(section_path) else 0
+    return prefix_bonus + depth
+
+
 def valid_news_section(url, html):
     """Require multiple distinct article-like links on the candidate section."""
     from bs4 import BeautifulSoup
@@ -1058,6 +1074,8 @@ def valid_news_section(url, html):
                       "destacado-1", "general", "actualidad"}
     if len(path_parts) == 1 and path_parts[0] in broad_sections:
         return False
+    # Require at least two distinct article-like links; one incidental link is
+    # insufficient evidence that this is a functioning news category.
     # Generic navigation pages can contain article cards too. Do not treat
     # /home/, /careers/, /crime/ or an individual story as a verified section.
     path = urlsplit(url).path.rstrip("/").lower()
@@ -1066,7 +1084,7 @@ def valid_news_section(url, html):
         return False
     if segments[-1].endswith((".html", ".htm", ".php")) or re.search(r"\\d{6,}", segments[-1]):
         return False
-    return len(links) >= 1
+    return len(links) >= 2
 
 
 DISCOVERY_BLOCKED_HOSTS = (
@@ -1289,14 +1307,16 @@ def discover_keyword(keyword):
             continue  # Never save an article whose content/date could not be checked.
         # Only verified section candidates; do not substitute the homepage.
         category = ""
+        verified_sections = []
         for page in pages[1:]:
             try:
                 section_html = download(page)[:250000]
                 if publisher_candidate(page) and valid_news_section(page, section_html):
-                    category = page
-                    break
+                    verified_sections.append(page)
             except Exception as exc:
                 print("Section validation error:", type(exc).__name__)
+        if verified_sections:
+            category = max(verified_sections, key=lambda page: section_specificity(link, page))
         if not category:
             discovery_counts["section_rejected"] += 1
         # Keep the actual article and discovered category even when no RSS exists.
