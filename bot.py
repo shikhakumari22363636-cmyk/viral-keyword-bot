@@ -1309,6 +1309,12 @@ def discover_keyword(keyword):
                 discovery_counts["undated_rejected"] += 1
                 rejected += 1
                 continue
+            # Recheck the publisher page itself: search snippets can name a different person.
+            if not publisher_candidate(link, keyword, metadata.title or ""):
+                discovery_counts.setdefault("article_identity_rejected", 0)
+                discovery_counts["article_identity_rejected"] += 1
+                rejected += 1
+                continue
             published = datetime.fromisoformat(str(metadata.date).replace("Z", "+00:00"))
             if published.tzinfo is None:
                 published = published.replace(tzinfo=timezone.utc)
@@ -1358,6 +1364,7 @@ def discover_keyword(keyword):
         if category:
             for entry in registry:
                 if (isinstance(entry, dict) and entry.get("article") == article_key
+                        and entry.get("status") != "pending_review"
                         and not entry.get("category_url")):
                     entry["category_url"] = category
                     if entry.get("status") in ("pending_category", "pending_site", "pending_feed"):
@@ -1382,7 +1389,8 @@ def discover_keyword(keyword):
             parsed_old = urlsplit(entry["article"])
             if parsed_old.scheme in ("https", "http") and parsed_old.netloc:
                 entry["site_url"] = parsed_old.scheme + "://" + parsed_old.netloc + "/"
-        if not entry.get("category_url") and entry.get("site_url"):
+        if (not entry.get("category_url") and entry.get("site_url")
+                and entry.get("status") != "pending_review"):
             entry["status"] = "pending_site"  # discovery pending, not monitored
     # Discard previously admitted search engines, encyclopedias and software
     # landing pages. They are not reliable news publisher sources.
