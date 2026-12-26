@@ -1001,13 +1001,9 @@ def find_article_sections(article_url, html):
                          '[itemprop="itemListElement"] a[href], '
                          'ol.breadcrumb a[href], .breadcrumbs a[href]'):
         add(a.get("href"), 15)
-    for a in soup.select('a[rel~="category"], [class*="breadcrumb"] a[href], '
-                         '[itemprop="articleSection"] a[href], '
-                         'a[href*="/category/"], a[href*="/entertainment/"], '
-                         'a[href*="/celebrity/"], a[href*="/news/"]'):
-        href = a.get("href", "")
-        weight = 10 if a.find_parent(class_=lambda v: v and "breadcrumb" in str(v).lower()) else 7
-        add(href, weight)
+    # Trust article-specific category markup, not arbitrary site-wide links.
+    for a in soup.select('a[rel~="category"], [itemprop="articleSection"] a[href]'):
+        add(a.get("href"), 12)
     labels = [m.get("content", "").strip() for m in soup.select(
         'meta[property="article:section"], meta[name="article:section"]')]
     for label in labels:
@@ -1021,20 +1017,8 @@ def find_article_sections(article_url, html):
         prefix = "/" + parts[0] + "/"
         if parts[0].lower() not in ("2023", "2024", "2025", "2026", "2027", "article", "story", "stories", "wiki", "watch", "video", "videos"):
             add(prefix, 4)
-    # Prefer category navigation that is linked from the article itself.
-    for a in soup.select('a[rel~="category"], a[rel~="section"], '
-                         '[class*="category"] a[href], [class*="section"] a[href], '
-                         'header nav a[href], nav a[href]'):
-        label = a.get_text(" ", strip=True).casefold()
-        href = a.get("href", "")
-        if label and len(label) <= 35 and not any(x in label for x in
-                ("login", "subscribe", "privacy", "contact", "home", "advertise")):
-            add(href, 5)
-    # Explicit section navigation often lives outside breadcrumbs.
-    for a in soup.select('nav a[href], a[rel~="section"], a[href*="/category/"]'):
-        label = a.get_text(" ", strip=True).casefold()
-        if label in ("entertainment", "celebrity", "celebrities", "music", "showbiz", "culture", "viral", "latest news", "tv"):
-            add(a.get("href"), 6)
+    # Generic header/footer navigation is not evidence of this article's
+    # category. It previously saved /crime/ and /careers/ for music news.
     return [url for url, _ in sorted(candidates.items(), key=lambda x: -x[1])[:12]]
 
 
