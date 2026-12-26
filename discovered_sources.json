@@ -194,10 +194,10 @@
   {
     "site": "www.foxnews.com",
     "article": "https://www.foxnews.com/entertainment/olivia-rodrigo-faces-fire-ripping-crazy-retreat-womens-rights-touting-90s-autonomy",
-    "category_url": "https://www.foxnews.com/category/crime/",
+    "category_url": "",
     "site_url": "https://www.foxnews.com/",
     "feed": null,
-    "status": "pending_feed",
+    "status": "pending_site",
     "seed": "Olivia Rodrigo Video",
     "added_at": "2026-12-26T06:12:22.241676+00:00",
     "source_score": 70,
@@ -242,10 +242,10 @@
   {
     "site": "www.1039waynefm.com",
     "article": "https://www.1039waynefm.com/2026/12/25/olivia-rodrigo-addresses-womens-reproductive-rights-and-festival-success/",
-    "category_url": "https://www.1039waynefm.com/category/careers/",
+    "category_url": "",
     "site_url": "https://www.1039waynefm.com/",
     "feed": null,
-    "status": "pending_feed",
+    "status": "pending_site",
     "seed": "Olivia Rodrigo Video",
     "added_at": "2026-12-26T06:12:31.928578+00:00",
     "source_score": 70,
@@ -621,21 +621,6 @@
     ]
   },
   {
-    "site": "www.legit.ng",
-    "article": "https://www.legit.ng/ask-legit/biographies/1627216-mika-lafuente-biography-model-dating-bryce-hall/",
-    "category_url": "https://www.legit.ng/ask-legit/",
-    "site_url": "https://www.legit.ng/",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "Mika Lafuente VIDEO",
-    "added_at": "2026-12-26T06:24:17.308470+00:00",
-    "source_score": 55,
-    "score_reasons": [
-      "category URL",
-      "article URL"
-    ]
-  },
-  {
     "site": "www.indiatimes.com",
     "article": "https://www.indiatimes.com/trending/why-was-bryce-hall-arrested-tiktok-star-faces-felony-domestic-violence-charges-after-alleged-incident-with-ex-girlfriend-mika-lafuente/articleshow/134936186.html",
     "category_url": "https://www.indiatimes.com/trending/",
@@ -644,21 +629,6 @@
     "status": "pending_feed",
     "seed": "Mika Lafuente VIDEO",
     "added_at": "2026-12-26T06:24:20.103356+00:00",
-    "source_score": 55,
-    "score_reasons": [
-      "category URL",
-      "article URL"
-    ]
-  },
-  {
-    "site": "headlineplanet.com",
-    "article": "https://headlineplanet.com/home/2024/02/18/bryce-hall-mikaela-mika-lafuente-attend-peoples-choice-awards-together-special-look/",
-    "category_url": "https://headlineplanet.com/home/",
-    "site_url": "https://headlineplanet.com/",
-    "feed": null,
-    "status": "pending_feed",
-    "seed": "Mika Lafuente VIDEO",
-    "added_at": "2026-12-26T06:24:27.363652+00:00",
     "source_score": 55,
     "score_reasons": [
       "category URL",
